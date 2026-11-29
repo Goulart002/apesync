@@ -23,7 +23,8 @@ Projeto Integrado 1 — Desenvolvimento Mobile · PUC Minas
 * `google_sign_in` — login com Google nativo (Credential Manager do Android, Google Sign-In no iPhone)
 * `flutter_local_notifications` + `timezone` — lembretes de tarefas agendados no celular
 * Firebase Cloud Messaging (`firebase_messaging`) + Supabase Edge Function — avisos da casa
-* `connectivity_plus`, `uuid`, `image_picker`, `crypto`
+* `connectivity_plus`, `uuid`, `image_picker`, `crypto`, `url_launcher`
+* `flutter_launcher_icons` + `flutter_native_splash` — ícone e tela de abertura (só na hora de gerar)
 
 
 O repositório já vem com a permissão de INTERNET no `AndroidManifest.xml` e com `isMinifyEnabled = false`
@@ -31,6 +32,8 @@ no `android/app/build.gradle.kts` (o R8 quebrava o ML Kit no release). Se o Grad
 `28.2.13676358`, instale pelo Android Studio → SDK Manager → SDK Tools → NDK (Side by side).
 Se o celular recusar instalar ("pacote conflita"), desinstale a versão antiga — APKs gerados em PCs
 diferentes têm assinaturas de debug diferentes.
+Se o app ficar parado na tela de abertura e o log mostrar *"Failed to load dynamic library
+libdartjni.so"*, a compilação reaproveitou um pedaço velho: rode `flutter clean` e compile de novo.
 
 O identificador do app é **`br.com.apesync`** (`applicationId` no `android/app/build.gradle.kts`;
 definitivo, não muda depois de publicar na loja). Até o Bloco 6 era `com.example.apesync`, que a
@@ -68,6 +71,56 @@ Builds na nuvem pegam o projeto do GitHub, onde `lib/config.dart` e `lib/config_
 estão com valores de exemplo: passe os valores reais com `--dart-define` (`SUPABASE_URL`,
 `SUPABASE_ANON_KEY`, `FIREBASE_IOS_API_KEY`, `FIREBASE_IOS_APP_ID`, `FIREBASE_SENDER_ID`,
 `FIREBASE_PROJECT_ID`), guardados como variáveis secretas do serviço de build.
+
+## Publicar nas lojas
+
+Guia completo (textos da ficha, formulários de privacidade, teste fechado da Google Play) em
+**[docs/lojas.md](docs/lojas.md)**. Política de privacidade em
+[docs/privacidade.md](docs/privacidade.md) e página de exclusão de conta em
+[docs/excluir-conta.md](docs/excluir-conta.md); o app abre a política em **Ajustes** e na tela
+de criar conta (`lib/services/links.dart`).
+
+**Ícone e abertura**: o ícone é o logo do app (casinha branca no verde-água). As imagens saem de
+`tool/gerar_icones.py` (precisa do Pillow) para `assets/icone/` e `docs/loja/`. Para gerar de
+novo os ícones e a tela de abertura de Android e iPhone:
+
+```powershell
+dart run flutter_launcher_icons
+```
+
+```powershell
+dart run flutter_native_splash:create
+```
+
+(Depois do `flutter_launcher_icons`, confira no `ios/Runner.xcodeproj/project.pbxproj` que
+`ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` continua `YES`: a ferramenta troca
+por `AppIcon` por engano.)
+
+**Chave de upload da Google Play** (uma vez, só no PC de quem publica). Guarde o arquivo `.jks`
+e as senhas num lugar seguro e fora do repositório: sem eles não dá para enviar atualizações
+(a Google até troca a chave, mas demora).
+
+1. Crie a chave. O `keytool` pergunta uma senha e alguns dados (nome, organização); use a mesma
+   senha para a chave quando ele pedir:
+
+   ```powershell
+   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -J-Duser.language=en -genkeypair -v -keystore "$env:USERPROFILE\apesync-upload.jks" -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   ```
+
+2. Crie o arquivo `android/key.properties` (o git ignora) com:
+
+   ```
+   storeFile=C:/Users/SEU-USUARIO/apesync-upload.jks
+   storePassword=SUA-SENHA
+   keyAlias=upload
+   keyPassword=SUA-SENHA
+   ```
+
+3. Gere o pacote da loja: `flutter build appbundle`. Sem o `key.properties`, o release sai
+   assinado com a chave de debug: serve para testar, mas a Google Play recusa.
+4. Login com Google no release: cadastre o SHA-1 da chave de upload (mesmo comando do SHA-1 de
+   debug, trocando o arquivo e o alias para `upload`) e, depois do primeiro envio, o SHA-1 da
+   chave de assinatura da Google Play, cada um num cliente Android do Google Cloud.
 
 ## Ajustes
 

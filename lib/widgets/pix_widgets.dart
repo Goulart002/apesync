@@ -226,7 +226,7 @@ class _PixSheet extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () => SharePlus.instance.share(ShareParams(
                   text: 'Oi! Segue o PIX de $valor dos gastos da casa '
-                      '"${data.nomeCasa}" (ApeSync). Copie e cole no app do '
+                      '"${data.nomeCasa}" (ApêSync). Copie e cole no app do '
                       'banco, em "Pix Copia e Cola":\n\n$codigo',
                 )),
                 icon: const Icon(Icons.share_outlined, size: 18),

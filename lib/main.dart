@@ -98,7 +98,7 @@ class ApeSyncApp extends StatelessWidget {
 
   Widget _app() {
     return MaterialApp(
-      title: 'ApeSync',
+      title: 'ApêSync',
       debugShowCheckedModeBanner: false,
       navigatorKey: navegador,
       scaffoldMessengerKey: avisos,

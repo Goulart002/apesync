@@ -31,8 +31,11 @@ class Notificacoes {
   String? _token;
   Timer? _espera;
 
-  /// Avisos da casa disponíveis (Firebase configurado e iniciado).
-  bool pushDisponivel = false;
+  /// Avisos da casa disponíveis (Firebase configurado e iniciado). O
+  /// Firebase termina de iniciar alguns segundos depois de o app abrir: a tela
+  /// de Ajustes escuta [pushPronto] para não ficar com o valor antigo.
+  final pushPronto = ValueNotifier<bool>(false);
+  bool get pushDisponivel => pushPronto.value;
 
   static const _canalAvisos = AndroidNotificationChannel(
     'avisos',
@@ -105,7 +108,7 @@ class Notificacoes {
         _token = t;
         registrarAparelho();
       });
-      pushDisponivel = true;
+      pushPronto.value = true;
     } catch (e) {
       debugPrint('Firebase indisponível: $e');
     }

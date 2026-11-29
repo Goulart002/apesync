@@ -1,7 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Chave de upload da Google Play: android/key.properties (fora do git, ver
+// README, seção "Publicar nas lojas"). Sem ele, o release usa a chave de
+// debug, que serve para testar mas a Google Play recusa.
+val chaveRelease = Properties().apply {
+    val arquivo = rootProject.file("key.properties")
+    if (arquivo.exists()) arquivo.inputStream().use { load(it) }
 }
 
 android {
@@ -32,11 +42,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (!chaveRelease.isEmpty) {
+            create("release") {
+                storeFile = file(chaveRelease.getProperty("storeFile"))
+                storePassword = chaveRelease.getProperty("storePassword")
+                keyAlias = chaveRelease.getProperty("keyAlias")
+                keyPassword = chaveRelease.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
             // ML Kit quebra com R8/minify no release
             isMinifyEnabled = false
             isShrinkResources = false

@@ -55,7 +55,7 @@ class MoradoresScreen extends StatelessWidget {
     try {
       await SharePlus.instance.share(ShareParams(
         subject: 'Convite para a casa ${casa.nome}',
-        text: 'Entre na nossa casa "${casa.nome}" no ApeSync para dividir '
+        text: 'Entre na nossa casa "${casa.nome}" no ApêSync para dividir '
             'os gastos!\n\nCódigo de convite: ${casa.codigoConvite}',
       ));
     } catch (_) {

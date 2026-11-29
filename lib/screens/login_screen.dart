@@ -86,7 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Align(
                           alignment: Alignment.centerLeft, child: AppLogo()),
                       const SizedBox(height: 24),
-                      const Text('ApeSync',
+                      const Text('ApêSync',
                           style: TextStyle(
                               fontSize: 32, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),

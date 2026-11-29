@@ -3,7 +3,7 @@
     <!-- Lembretes de tarefas: reagenda depois que o celular reinicia. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
-        android:label="ApeSync"
+        android:label="ApêSync"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- Lembretes de tarefas agendados (flutter_local_notifications). -->

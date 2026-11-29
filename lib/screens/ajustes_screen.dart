@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/app_data.dart';
 import '../routes.dart';
+import '../services/links.dart';
 import '../services/notificacoes.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -89,6 +90,12 @@ class AjustesScreen extends StatelessWidget {
                 titulo: 'Sobre o ApêSync',
                 subtitulo: 'Versão 1.0.0',
                 onTap: () => Navigator.pushNamed(context, Rotas.sobre),
+              ),
+              _Item(
+                icone: Icons.privacy_tip_outlined,
+                titulo: 'Política de privacidade',
+                subtitulo: 'Quais dados o app usa e como excluir',
+                onTap: () => LinksApp.abrir(context, LinksApp.privacidade),
               ),
             ]),
 
@@ -208,6 +215,16 @@ class _NotificacoesState extends State<_Notificacoes> {
   void initState() {
     super.initState();
     _carregar();
+    // A aba é montada junto com o app, antes de o Firebase terminar de
+    // iniciar: quando ele ficar pronto, mostra os avisos e confere de novo
+    // a permissão (o pedido do sistema aparece nessa mesma hora).
+    Notificacoes.instance.pushPronto.addListener(_carregar);
+  }
+
+  @override
+  void dispose() {
+    Notificacoes.instance.pushPronto.removeListener(_carregar);
+    super.dispose();
   }
 
   Future<void> _carregar() async {
@@ -243,8 +260,8 @@ class _NotificacoesState extends State<_Notificacoes> {
     if (_permitidas == false && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(Platform.isIOS
-              ? 'Ative em Ajustes do iPhone → ApeSync → Notificações'
-              : 'Ative em Configurações do Android → Apps → ApeSync → '
+              ? 'Ative em Ajustes do iPhone → ApêSync → Notificações'
+              : 'Ative em Configurações do Android → Apps → ApêSync → '
                   'Notificações')));
     }
   }

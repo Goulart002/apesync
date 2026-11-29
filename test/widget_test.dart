@@ -11,7 +11,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(const ApeSyncApp());
-    expect(find.text('ApeSync'), findsOneWidget);
+    expect(find.text('ApêSync'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Cadastre-se'));
     await tester.tap(find.text('Cadastre-se'));

@@ -35,7 +35,7 @@ class SobreScreen extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('ApeSync',
+                  Text('ApêSync',
                       style:
                           TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
                   SizedBox(height: 2),
