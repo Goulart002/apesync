@@ -53,6 +53,10 @@ class Notificacoes {
       _local.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
 
+  IOSFlutterLocalNotificationsPlugin? get _ios =>
+      _local.resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin>();
+
   /// Uma vez, ao abrir o app.
   Future<void> iniciar() async {
     if (_iniciado || !_suportado) return;
@@ -88,8 +92,15 @@ class Notificacoes {
     if (!FirebaseConfig.configurado) return;
     try {
       await Firebase.initializeApp(options: FirebaseConfig.options);
-      // Com o app aberto o Android não mostra o aviso sozinho: mostramos.
-      FirebaseMessaging.onMessage.listen(_mostrarAviso);
+      if (Platform.isIOS) {
+        // iPhone: com o app aberto o próprio sistema mostra o aviso.
+        await FirebaseMessaging.instance
+            .setForegroundNotificationPresentationOptions(
+                alert: true, badge: true, sound: true);
+      } else {
+        // Com o app aberto o Android não mostra o aviso sozinho: mostramos.
+        FirebaseMessaging.onMessage.listen(_mostrarAviso);
+      }
       FirebaseMessaging.instance.onTokenRefresh.listen((t) {
         _token = t;
         registrarAparelho();
@@ -172,9 +183,7 @@ class Notificacoes {
       if (Platform.isAndroid) {
         return await _android?.requestNotificationsPermission() ?? false;
       }
-      final ios = _local.resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin>();
-      return await ios?.requestPermissions(
+      return await _ios?.requestPermissions(
               alert: true, badge: true, sound: true) ??
           false;
     } catch (_) {
@@ -182,11 +191,12 @@ class Notificacoes {
     }
   }
 
-  /// null = não dá para saber (ex.: iPhone).
+  /// null = não dá para saber.
   Future<bool?> permitidas() async {
-    if (!_suportado || !Platform.isAndroid) return null;
+    if (!_suportado) return null;
     try {
-      return await _android?.areNotificationsEnabled();
+      if (Platform.isAndroid) return await _android?.areNotificationsEnabled();
+      return (await _ios?.checkPermissions())?.isEnabled;
     } catch (_) {
       return null;
     }
@@ -201,6 +211,9 @@ class Notificacoes {
     if (!pushDisponivel) return;
     if (Supabase.instance.client.auth.currentUser == null) return;
     try {
+      // iPhone: o Firebase só dá o token depois que a Apple libera o push
+      // para este aparelho (chave APNs no Firebase). Sem isso, não avisa.
+      if (Platform.isIOS && !await _apnsPronto()) return;
       _token ??= await FirebaseMessaging.instance.getToken();
       final token = _token;
       if (token == null) return;
@@ -215,6 +228,15 @@ class Notificacoes {
     } catch (e) {
       debugPrint('Não registrou o aparelho para avisos: $e');
     }
+  }
+
+  /// O token da Apple chega alguns instantes depois de abrir o app.
+  Future<bool> _apnsPronto() async {
+    for (var i = 0; i < 5; i++) {
+      if (await FirebaseMessaging.instance.getAPNSToken() != null) return true;
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+    return false;
   }
 
   // ---------------------------------------------------------------------

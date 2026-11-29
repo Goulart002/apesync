@@ -20,7 +20,7 @@ Projeto Integrado 1 — Desenvolvimento Mobile · PUC Minas
 * Supabase — PostgreSQL, Auth, Row Level Security, Realtime
 * SQLite (`sqflite`) — banco local, offline-first
 * Google ML Kit Text Recognition — scanner de nota fiscal
-* `google_sign_in` — login com Google nativo (Credential Manager do Android)
+* `google_sign_in` — login com Google nativo (Credential Manager do Android, Google Sign-In no iPhone)
 * `flutter_local_notifications` + `timezone` — lembretes de tarefas agendados no celular
 * Firebase Cloud Messaging (`firebase_messaging`) + Supabase Edge Function — avisos da casa
 * `connectivity_plus`, `uuid`, `image_picker`, `crypto`
@@ -38,6 +38,36 @@ Google Play não aceita: se ainda tiver o app antigo instalado, pode desinstalar
 servidor no app novo).
 
 Testes: `flutter test`
+
+## iPhone (iOS)
+
+A pasta `ios/` tem o app para iPhone, com o mesmo identificador **`br.com.apesync`** e iOS
+**15.5** ou mais novo (mínimo do ML Kit). Os plugins entram pelo **CocoaPods** (`ios/Podfile`):
+o Swift Package Manager está desligado no `pubspec.yaml`, porque o ML Kit só existe no CocoaPods e
+misturar os dois duplica as bibliotecas do Google que o Firebase também usa.
+
+**Compilar sem Mac**: o Windows não compila para iPhone. A cada push, o GitHub compila num Mac
+(`.github/workflows/ios.yml`, aba **Actions** do repositório): roda os testes e faz
+`flutter build ios --no-codesign`. É de graça para repositório público. Verde = o app compila
+para iPhone; não gera um app instalável (falta a assinatura da Apple).
+
+Já preparado no iPhone: tudo que funciona offline, sincronização, login com e-mail e com Google,
+link de recuperar senha, scanner de nota fiscal e lembretes de tarefas.
+
+Depende da **conta Apple Developer** (US$ 99 por ano):
+- **Instalar no iPhone pelo TestFlight**, compilando na nuvem (ex.: Codemagic) sem precisar de Mac.
+- **Avisos da casa por push**: chave APNs da Apple enviada ao Firebase, mais a capacidade *Push
+  Notifications* no app. Sem ela o app funciona, só não recebe os avisos dos outros moradores.
+- **Entrar com Apple**: a App Store exige quando o app oferece login com Google.
+
+Testar sem a conta paga só com um **Mac com Xcode**: conecte o iPhone no cabo, abra
+`ios/Runner.xcworkspace`, escolha seu Apple ID em *Signing & Capabilities* e rode
+`flutter run`. O app instalado assim vale por 7 dias e não recebe push.
+
+Builds na nuvem pegam o projeto do GitHub, onde `lib/config.dart` e `lib/config_firebase.dart`
+estão com valores de exemplo: passe os valores reais com `--dart-define` (`SUPABASE_URL`,
+`SUPABASE_ANON_KEY`, `FIREBASE_IOS_API_KEY`, `FIREBASE_IOS_APP_ID`, `FIREBASE_SENDER_ID`,
+`FIREBASE_PROJECT_ID`), guardados como variáveis secretas do serviço de build.
 
 ## Ajustes
 
@@ -77,26 +107,30 @@ Como os avisos funcionam:
    com os ids que acabou de subir. Ela confere quem chamou, ignora o que já foi avisado
    (tabela `avisos_enviados`: edições não avisam de novo), monta as mensagens para os **outros**
    moradores e envia pela API HTTP v1 do Firebase.
-3. Com o app aberto, o próprio app mostra o aviso; fechado, o Android mostra (canal "avisos").
+3. Com o app aberto, o próprio app mostra o aviso (no iPhone, o sistema); fechado, o celular
+   mostra (no Android, canal "avisos").
 
 ### Configuração (uma vez por projeto Supabase)
 
 1. **Firebase** ([console.firebase.google.com](https://console.firebase.google.com)) → Adicionar
    projeto → escolha o **projeto do Google Cloud que já existe** (o mesmo do login com Google),
    sem Google Analytics.
-2. Adicionar app **Android** com o pacote `br.com.apesync`. Do `google-services.json` dele, copie os
-   4 valores para `lib/config_firebase.dart` (instruções no próprio arquivo) e rode
+2. Adicionar app **Android** e app **iOS**, os dois com o pacote `br.com.apesync`. Do
+   `google-services.json` (Android) e do `GoogleService-Info.plist` (iOS), copie os valores para
+   `lib/config_firebase.dart` (instruções no próprio arquivo) e rode
    `git update-index --skip-worktree lib/config_firebase.dart` para não subir seus valores. Sem
    esse arquivo preenchido o app funciona normal, só sem os avisos da casa (os lembretes funcionam
    sempre).
 3. **Supabase**: rodar o `schema.sql`. Em **Edge Functions → Deploy a new function → Via editor**,
-   nome `notificar`, cole o `supabase/functions/notificar/index.ts` e faça o deploy (deixe
-   *Verify JWT* ligado).
+   nome `notificar`, cole o `supabase/functions/notificar/index.ts` e faça o deploy. Depois, nos
+   detalhes da função, **desligue *Verify JWT with legacy secret***: a própria função confere o
+   login de quem chamou, e essa opção pode recusar os tokens novos do Supabase.
 4. **Conta de serviço** (segredo!): Firebase → Configurações do projeto → Contas de serviço →
    **Gerar nova chave privada**. Copie o conteúdo do JSON baixado para **Supabase → Edge Functions
    → Secrets** com o nome `FCM_SERVICE_ACCOUNT`. Nunca coloque esse arquivo no repositório.
 
-No iPhone os avisos dependem da conta Apple paga (APNs): ficam para o bloco do iOS.
+No iPhone os avisos da casa precisam também da chave **APNs** da Apple, que exige a conta Apple
+Developer paga (seção "iPhone (iOS)"). Os lembretes de tarefas funcionam sem ela.
 
 ## Banco de dados e sincronização offline
 
@@ -123,7 +157,7 @@ Garantias da sincronização:
 ## Login com Google
 
 Botão **Continuar com Google** no login (`lib/services/login_google.dart`): abre a janela de
-contas do Android, sem navegador. O Google devolve um ID token e o Supabase troca por uma sessão
+contas do Android, sem navegador (no iPhone, a janela do Google). O Google devolve um ID token e o Supabase troca por uma sessão
 (`signInWithIdToken`, com *nonce* contra reaproveitamento de token).
 - Primeira vez: a conta é criada sozinha e o nome do morador vem da conta Google.
 - Quem já tinha conta com senha no **mesmo e-mail** continua com a mesma conta: o Supabase junta
@@ -141,11 +175,16 @@ contas do Android, sem navegador. O Google devolve um ID token e o Supabase troc
 4. **Clientes → Criar cliente → Android**: pacote `br.com.apesync` e o **SHA-1** do PC que
    gera o APK (comando abaixo). **Cada desenvolvedor cria um cliente Android com o SHA-1 do
    próprio PC** (APKs de debug de PCs diferentes têm assinaturas diferentes).
-5. **Supabase → Authentication → Sign In / Providers → Google**: ativar, colar o ID do cliente
-   **Web** em *Client IDs* e a chave secreta em *Client Secret*. Deixe *Skip nonce checks*
+5. **Clientes → Criar cliente → iOS**: ID do pacote `br.com.apesync`. Um só para a equipe toda
+   (o iOS não usa SHA-1). O ID vai em `GoogleConfig.iosClientId` e, ao contrário
+   (`com.googleusercontent.apps.<número>-<código>`), em `ios/Runner/Info.plist`
+   (`CFBundleURLSchemes`).
+6. **Supabase → Authentication → Sign In / Providers → Google**: ativar, colar os IDs dos
+   clientes **Web** e **iOS** em *Client IDs* (separados por vírgula) e a chave secreta do Web
+   em *Client Secret*. Deixe *Skip nonce checks*
    desligado. Salvar.
-6. **`lib/config_google.dart`** → `GoogleConfig.webClientId` = ID do cliente **Web** (ou rode
-   com `--dart-define=GOOGLE_WEB_CLIENT_ID=...`). O ID não é segredo e fica no repositório, valendo
+7. **`lib/config_google.dart`** → `GoogleConfig.webClientId` = ID do cliente **Web** e
+   `iosClientId` = ID do cliente **iOS** (ou rode com `--dart-define=GOOGLE_WEB_CLIENT_ID=...`). O ID não é segredo e fica no repositório, valendo
    para a equipe toda; a chave secreta fica só no Supabase.
 
 SHA-1 do certificado de debug (PowerShell):
@@ -158,7 +197,7 @@ SHA-1 do certificado de debug (PowerShell):
 crie também um cliente Android com o SHA-1 da chave de release.
 
 Se der erro: *"O Google recusou o login neste aparelho"* = pacote ou SHA-1 errado no cliente
-Android (ou ID Web errado no `config_google.dart`); *"não está ativado no Supabase"* = passo 5;
+Android (ou ID Web errado no `config_google.dart`); *"não está ativado no Supabase"* = passo 6;
 *"O ID do cliente Google do app não está no Supabase"* = o ID do `config_google.dart` não foi
 colado em *Client IDs*.
 
@@ -168,7 +207,7 @@ Login → **Esqueci minha senha** (`screens/recuperar_senha_screen.dart`):
 1. A pessoa informa o e-mail e o Supabase manda o e-mail padrão **"Reset your password"**.
 2. Ela abre o e-mail **no celular onde pediu** e toca em **Reset password**.
 3. O link leva a `apesync://recuperar-senha`, que **abre o app já logado** (intent-filter no
-   `AndroidManifest.xml`; quem troca o link pela sessão é o `supabase_flutter`, com PKCE). O
+   `AndroidManifest.xml`, `CFBundleURLTypes` no `ios/Runner/Info.plist`; quem troca o link pela sessão é o `supabase_flutter`, com PKCE). O
    `main.dart` recebe o aviso `passwordRecovery` e mostra a tela **Criar senha nova**.
 
 Serve também para quem entrou com Google criar uma senha. Link vencido, já usado ou aberto em
@@ -280,8 +319,8 @@ Código em `lib/services/nota_scanner.dart`; testes em `test/nota_scanner_test.d
 
 - Funciona só em **Android e iOS** (no Chrome/desktop o botão avisa que é só no celular).
 - Se `flutter pub get` reclamar de versão: `flutter pub add image_picker google_mlkit_text_recognition`.
-- iOS (só com Mac): em `ios/Runner/Info.plist` adicione `NSCameraUsageDescription` e
-  `NSPhotoLibraryUsageDescription`, e no `ios/Podfile` use `platform :ios, '15.5'`.
+- iPhone: os textos de permissão da câmera e das fotos estão no `ios/Runner/Info.plist`, e o
+  ML Kit exige iOS 15.5 ou mais novo (`ios/Podfile`).
 
 ## Telas e rotas
 

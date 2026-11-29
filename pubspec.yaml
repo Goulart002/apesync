@@ -32,3 +32,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # iOS: plugins pelo CocoaPods. O ML Kit (leitura de nota fiscal) só existe
+  # no CocoaPods, e misturar com o Firebase pelo Swift Package Manager
+  # duplica as bibliotecas do Google.
+  config:
+    enable-swift-package-manager: false

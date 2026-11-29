@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../data/app_data.dart';
@@ -239,9 +241,11 @@ class _NotificacoesState extends State<_Notificacoes> {
     await Notificacoes.instance.pedirPermissao();
     await _carregar();
     if (_permitidas == false && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Ative em Configurações do Android → Apps → '
-              'ApeSync → Notificações')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(Platform.isIOS
+              ? 'Ative em Ajustes do iPhone → ApeSync → Notificações'
+              : 'Ative em Configurações do Android → Apps → ApeSync → '
+                  'Notificações')));
     }
   }
 

@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:crypto/crypto.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -9,7 +11,8 @@ import '../config_google.dart';
 import '../data/app_data.dart' show AvisoApp;
 
 /// Login com Google nativo: abre a janela de contas do Android (sem
-/// navegador), o Google devolve um ID token e o Supabase troca por uma sessão.
+/// navegador) ou a do Google no iPhone; o Google devolve um ID token e o
+/// Supabase troca por uma sessão.
 ///
 /// Configuração (Google Cloud + Supabase) no README, seção "Login com Google".
 class LoginGoogle {
@@ -22,12 +25,18 @@ class LoginGoogle {
   /// token roubado.
   static String? _nonce;
 
-  static bool get configurado => GoogleConfig.configurado;
+  static bool get _iphone => defaultTargetPlatform == TargetPlatform.iOS;
+
+  static bool get configurado =>
+      _iphone ? GoogleConfig.iosConfigurado : GoogleConfig.configurado;
 
   static Future<void> _inicializar() {
     final r = Random.secure();
     _nonce = base64Url.encode(List.generate(32, (_) => r.nextInt(256)));
     return GoogleSignIn.instance.initialize(
+      // No iPhone o app se identifica pelo cliente iOS; o token continua
+      // sendo emitido para o cliente Web, que é o que o Supabase confere.
+      clientId: _iphone ? GoogleConfig.iosClientId : null,
       serverClientId: GoogleConfig.webClientId,
       nonce: sha256.convert(utf8.encode(_nonce!)).toString(),
     );
@@ -119,7 +128,7 @@ class LoginGoogle {
     }
   }
 
-  static const _naoLiberado = AvisoApp('O Google recusou o login neste '
-      'aparelho. Confira o SHA-1 e o ID do cliente (README → Login com '
-      'Google).');
+  static AvisoApp get _naoLiberado => AvisoApp('O Google recusou o login '
+      'neste aparelho. Confira ${_iphone ? 'o cliente iOS' : 'o SHA-1'} e o '
+      'ID do cliente (README → Login com Google).');
 }
