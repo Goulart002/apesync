@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -22,8 +22,10 @@ enum EstadoSync { semInternet, sincronizando, pendente, sincronizado, erro }
 ///    decide é o servidor (trigger `mais_recente_vence` em schema.sql); no
 ///    download, o celular aplica a mesma regra (ver [RegrasSync]).
 ///
-/// Roda: ao abrir o app, ao voltar a internet, após cada alteração local,
-/// a cada 60 s e quando o Realtime avisa que outro morador mudou algo.
+/// Roda: ao abrir o app, ao sair dele e ao voltar para ele, ao voltar a
+/// internet, após cada alteração local, a cada 60 s e quando o Realtime
+/// avisa que outro morador mudou algo. Com o app fechado não roda: quem
+/// avisa os outros nessa hora é o push (função `notificar`).
 class SyncService extends ChangeNotifier {
   SyncService._();
   static final SyncService instance = SyncService._();
@@ -35,6 +37,7 @@ class SyncService extends ChangeNotifier {
 
   StreamSubscription<List<ConnectivityResult>>? _conexao;
   Timer? _timer;
+  AppLifecycleListener? _ciclo;
   RealtimeChannel? _canal;
   String? _canalCasaId;
   bool _rodando = false;
@@ -52,6 +55,14 @@ class SyncService extends ChangeNotifier {
       }
     });
     _timer = Timer.periodic(const Duration(seconds: 60), (_) => sincronizar());
+    _ciclo = AppLifecycleListener(
+      // Saindo do app: sobe na hora o que acabou de ser lançado, antes de o
+      // celular pausar o app (o aviso para os outros sai junto).
+      onHide: sincronizar,
+      // Voltando: com o app pausado o Realtime pode ter caído e o timer
+      // parado, então baixa tudo e reconecta.
+      onResume: () => sincronizar(reiniciarRealtime: true),
+    );
     sincronizar(reiniciarRealtime: true);
   }
 
@@ -60,6 +71,8 @@ class SyncService extends ChangeNotifier {
     _conexao = null;
     _timer?.cancel();
     _timer = null;
+    _ciclo?.dispose();
+    _ciclo = null;
     _pararRealtime();
   }
 
@@ -99,13 +112,19 @@ class SyncService extends ChangeNotifier {
       do {
         _deNovo = false;
         mudou = await _push(db, casa.id) || mudou;
+        // Avisa assim que subiu, sem esperar o download: é o que mais
+        // demora e não muda nada para quem vai receber o aviso.
+        _avisarMoradores();
         mudou = await _pull(db, casa.id) || mudou;
       } while (_deNovo);
 
       if (mudou) await data.recarregar();
       // Gastos fixos do mês: depois do download, para não lançar de novo o
       // que outro celular já lançou.
-      if (await data.gerarRecorrentes()) await _push(db, casa.id);
+      if (await data.gerarRecorrentes()) {
+        await _push(db, casa.id);
+        _avisarMoradores();
+      }
       ultimaSync = DateTime.now();
       ultimoErro = null;
       estado = EstadoSync.sincronizado;
@@ -171,6 +190,12 @@ class SyncService extends ChangeNotifier {
     for (final l in linhas) {
       await _desmarcar(db, t, l);
     }
+    if (_tabelasComAviso.contains(t)) {
+      _paraAvisar.putIfAbsent(t, () => {}).addAll([
+        for (final l in linhas)
+          if (aceitas.contains(l['id']) && l['deleted'] != 1) l['id'] as String,
+      ]);
+    }
 
     final ignoradas = [
       for (final l in linhas)
@@ -183,6 +208,29 @@ class SyncService extends ChangeNotifier {
           conflictAlgorithm: ConflictAlgorithm.replace);
     }
     return true;
+  }
+
+  /// O que subiu agora e pode virar aviso para os outros moradores.
+  static const _tabelasComAviso = {'gastos', 'pagamentos', 'tarefas_feitas'};
+  final _paraAvisar = <String, Set<String>>{};
+
+  /// Pede à função `notificar` do Supabase que avise os outros moradores do
+  /// que acabou de subir. O servidor confere quem pediu, ignora o que já foi
+  /// avisado antes (edições) e respeita os avisos que cada um ligou. Se a
+  /// função não existir ou falhar, só não avisa: não atrapalha o sync.
+  void _avisarMoradores() {
+    if (_paraAvisar.values.every((s) => s.isEmpty)) return;
+    final corpo = {
+      for (final e in _paraAvisar.entries) e.key: e.value.toList(),
+    };
+    _paraAvisar.clear();
+    unawaited(() async {
+      try {
+        await _sb.functions.invoke('notificar', body: corpo);
+      } catch (e) {
+        debugPrint('Avisos não enviados: $e');
+      }
+    }());
   }
 
   /// Só desmarca se ninguém alterou a linha durante o envio.
@@ -198,18 +246,31 @@ class SyncService extends ChangeNotifier {
   /// Baixa o que mudou no servidor desde o último download (com uma margem
   /// de segurança, ver [RegrasSync.margem]).
   /// Retorna true se alguma linha local mudou.
+  /// As tabelas são baixadas ao mesmo tempo (uma ida ao servidor em vez de
+  /// sete seguidas) e gravadas na ordem de [LocalDb.tabelas].
   Future<bool> _pull(Database db, String casaId) async {
-    var mudou = false;
-    for (final t in LocalDb.tabelas) {
-      final chave = 'pull_${t}_$casaId';
-      final marca = await LocalDb.lerMeta(db, chave);
+    final marcas = <String, String?>{
+      for (final t in LocalDb.tabelas)
+        t: await LocalDb.lerMeta(db, 'pull_${t}_$casaId'),
+    };
+    final baixadas = await Future.wait([
+      for (final t in LocalDb.tabelas)
+        () {
+          final filtro = _sb.from(t).select();
+          return (t == 'casas'
+                  ? filtro.eq('id', casaId)
+                  : filtro.eq('casa_id', casaId))
+              .gt('synced_at', RegrasSync.desdeComMargem(marcas[t]))
+              .order('synced_at', ascending: true);
+        }(),
+    ]);
 
-      final filtro = _sb.from(t).select();
-      final rows = await (t == 'casas'
-              ? filtro.eq('id', casaId)
-              : filtro.eq('casa_id', casaId))
-          .gt('synced_at', RegrasSync.desdeComMargem(marca))
-          .order('synced_at', ascending: true);
+    var mudou = false;
+    for (var i = 0; i < LocalDb.tabelas.length; i++) {
+      final t = LocalDb.tabelas[i];
+      final chave = 'pull_${t}_$casaId';
+      final marca = marcas[t];
+      final rows = baixadas[i];
       if (rows.isEmpty) continue;
 
       for (final r in rows) {

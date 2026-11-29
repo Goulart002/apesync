@@ -654,6 +654,71 @@ begin
   delete from auth.users where id = v_uid;
 end $$;
 
+-- ---------------------------------------------------------------------
+-- 5c) Notificações (avisos da casa pelo Firebase)
+--   dispositivos:    o token de cada celular, de quem é e quais avisos quer.
+--   avisos_enviados: o que já foi avisado (edições e o mesmo gasto vindo de
+--                    dois celulares não avisam de novo).
+--   O app não lê nem grava essas tabelas direto (RLS sem policies): usa as
+--   funções abaixo; quem envia é a função notificar (supabase/functions),
+--   com a chave de serviço.
+-- ---------------------------------------------------------------------
+create table if not exists public.dispositivos (
+  token              text primary key,
+  usuario_id         uuid not null references auth.users (id) on delete cascade,
+  plataforma         text not null default 'android',
+  avisos_gastos      boolean not null default true,
+  avisos_pagamentos  boolean not null default true,
+  avisos_tarefas     boolean not null default true,
+  updated_at         timestamptz not null default now()
+);
+create index if not exists dispositivos_usuario_idx on public.dispositivos (usuario_id);
+alter table public.dispositivos enable row level security;
+
+create table if not exists public.avisos_enviados (
+  tabela       text not null,
+  registro_id  uuid not null,
+  criado_em    timestamptz not null default now(),
+  primary key (tabela, registro_id)
+);
+alter table public.avisos_enviados enable row level security;
+
+-- O celular passa a ser da conta logada (se outra conta usava este celular,
+-- ela deixa de receber os avisos aqui).
+create or replace function public.registrar_aparelho(
+  p_token text, p_plataforma text,
+  p_gastos boolean, p_pagamentos boolean, p_tarefas boolean)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Entre na conta para receber avisos';
+  end if;
+  insert into public.dispositivos as d
+         (token, usuario_id, plataforma, avisos_gastos, avisos_pagamentos,
+          avisos_tarefas, updated_at)
+  values (p_token, auth.uid(), coalesce(p_plataforma, 'android'),
+          coalesce(p_gastos, true), coalesce(p_pagamentos, true),
+          coalesce(p_tarefas, true), now())
+  on conflict (token) do update
+     set usuario_id = excluded.usuario_id,
+         plataforma = excluded.plataforma,
+         avisos_gastos = excluded.avisos_gastos,
+         avisos_pagamentos = excluded.avisos_pagamentos,
+         avisos_tarefas = excluded.avisos_tarefas,
+         updated_at = now();
+end $$;
+
+-- Ao sair da conta: este celular para de receber os avisos dela.
+create or replace function public.esquecer_aparelho(p_token text)
+returns void language sql security definer set search_path = public as $$
+  delete from public.dispositivos where token = p_token and usuario_id = auth.uid();
+$$;
+
+revoke all on function public.registrar_aparelho(text, text, boolean, boolean, boolean) from public, anon;
+revoke all on function public.esquecer_aparelho(text) from public, anon;
+grant execute on function public.registrar_aparelho(text, text, boolean, boolean, boolean) to authenticated;
+grant execute on function public.esquecer_aparelho(text) to authenticated;
+
 revoke all on function public.excluir_minha_conta() from public, anon;
 grant execute on function public.excluir_minha_conta() to authenticated;
 grant execute on function public.entrar_na_casa(text, text) to authenticated;

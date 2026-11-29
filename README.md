@@ -21,6 +21,8 @@ Projeto Integrado 1 — Desenvolvimento Mobile · PUC Minas
 * SQLite (`sqflite`) — banco local, offline-first
 * Google ML Kit Text Recognition — scanner de nota fiscal
 * `google_sign_in` — login com Google nativo (Credential Manager do Android)
+* `flutter_local_notifications` + `timezone` — lembretes de tarefas agendados no celular
+* Firebase Cloud Messaging (`firebase_messaging`) + Supabase Edge Function — avisos da casa
 * `connectivity_plus`, `uuid`, `image_picker`, `crypto`
 
 
@@ -57,6 +59,45 @@ Exigência da App Store e da Google Play. Pede para digitar `EXCLUIR` e precisa 
 - O servidor faz tudo na função `excluir_minha_conta()` do `schema.sql` (inclusive apagar o
   login em `auth.users`) e o app apaga o banco local e revoga o acesso do Google.
 
+## Notificações
+
+Ajustes → **Notificações** (cada celular escolhe o seu):
+- **Lembretes de tarefas** (`lib/services/notificacoes.dart`, regras em `lib/data/lembretes.dart`):
+  no dia em que é a **sua vez**, no horário escolhido (padrão 09:00). São agendados **no próprio
+  celular** (funcionam offline), reagendados sempre que as tarefas mudam e depois que o celular
+  reinicia. Testes em `test/lembretes_test.dart`.
+- **Avisos dos outros moradores** (Firebase Cloud Messaging): gasto lançado (com a sua parte),
+  pagamento registrado, tarefa feita no seu lugar e "agora é sua vez" no rodízio. Cada tipo liga
+  e desliga.
+
+Como os avisos funcionam:
+1. Depois do login o app registra o celular no servidor (`registrar_aparelho`, tabela
+   `dispositivos`) com os avisos que ele quer. Ao sair da conta, `esquecer_aparelho`.
+2. Depois de sincronizar, o app chama a função **`notificar`** (`supabase/functions/notificar`)
+   com os ids que acabou de subir. Ela confere quem chamou, ignora o que já foi avisado
+   (tabela `avisos_enviados`: edições não avisam de novo), monta as mensagens para os **outros**
+   moradores e envia pela API HTTP v1 do Firebase.
+3. Com o app aberto, o próprio app mostra o aviso; fechado, o Android mostra (canal "avisos").
+
+### Configuração (uma vez por projeto Supabase)
+
+1. **Firebase** ([console.firebase.google.com](https://console.firebase.google.com)) → Adicionar
+   projeto → escolha o **projeto do Google Cloud que já existe** (o mesmo do login com Google),
+   sem Google Analytics.
+2. Adicionar app **Android** com o pacote `br.com.apesync`. Do `google-services.json` dele, copie os
+   4 valores para `lib/config_firebase.dart` (instruções no próprio arquivo) e rode
+   `git update-index --skip-worktree lib/config_firebase.dart` para não subir seus valores. Sem
+   esse arquivo preenchido o app funciona normal, só sem os avisos da casa (os lembretes funcionam
+   sempre).
+3. **Supabase**: rodar o `schema.sql`. Em **Edge Functions → Deploy a new function → Via editor**,
+   nome `notificar`, cole o `supabase/functions/notificar/index.ts` e faça o deploy (deixe
+   *Verify JWT* ligado).
+4. **Conta de serviço** (segredo!): Firebase → Configurações do projeto → Contas de serviço →
+   **Gerar nova chave privada**. Copie o conteúdo do JSON baixado para **Supabase → Edge Functions
+   → Secrets** com o nome `FCM_SERVICE_ACCOUNT`. Nunca coloque esse arquivo no repositório.
+
+No iPhone os avisos dependem da conta Apple paga (APNs): ficam para o bloco do iOS.
+
 ## Banco de dados e sincronização offline
 
 - `supabase/schema.sql` — tabelas `casas`, `moradores`, `gastos`, `pagamentos`, RLS, trigger `synced_at`,
@@ -74,6 +115,10 @@ Garantias da sincronização:
 - **Download com margem de 60 s**: cada download volta um pouco antes da última marca, para
   não perder linhas gravadas quase ao mesmo tempo; linhas que o celular já tem são ignoradas.
 - **Gastos e pagamentos só citam moradores da própria casa** (triggers `validar_moradores_*`).
+- **Quando sincroniza**: ao abrir o app, ao sair dele e ao voltar para ele, após cada alteração,
+  quando a internet volta, a cada 60 s e na hora em que outro morador muda algo (Realtime). As
+  tabelas são baixadas ao mesmo tempo. Com o app fechado não sincroniza: quem avisa nessa hora é
+  o push (seção "Notificações"), que sai assim que o registro sobe para o servidor.
 
 ## Login com Google
 

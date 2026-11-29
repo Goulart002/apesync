@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/app_data.dart';
 import '../routes.dart';
+import '../services/notificacoes.dart';
 
 /// Depois de logar: abre o banco local, procura a casa do usuário
 /// (primeiro no celular, depois no servidor) e vai para Home ou "Sua casa".
@@ -19,6 +22,7 @@ Future<void> entrarNoApp(BuildContext context) async {
   if (!context.mounted) return;
   Navigator.pushNamedAndRemoveUntil(
       context, data.temCasa ? Rotas.home : Rotas.casa, (_) => false);
+  unawaited(Notificacoes.instance.conectar()); // lembretes e avisos da casa
 }
 
 /// Mensagem amigável para erros do Supabase / rede.

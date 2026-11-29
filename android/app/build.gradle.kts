@@ -6,10 +6,13 @@ plugins {
 
 android {
     namespace = "br.com.apesync"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications (lembretes) pede compileSdk 37 ou mais.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications precisa de "desugaring" para agendar.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -49,4 +52,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

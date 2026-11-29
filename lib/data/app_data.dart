@@ -6,7 +6,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../services/login_google.dart';
+import '../services/notificacoes.dart';
 import 'calculos.dart';
+import 'lembretes.dart';
 import 'local_db.dart';
 import 'modelos.dart';
 import 'permissoes.dart';
@@ -14,6 +16,7 @@ import 'recorrentes.dart';
 import 'rodizio.dart';
 import 'sync_service.dart';
 
+export 'lembretes.dart' show PreferenciasNotificacao;
 export 'modelos.dart';
 export 'permissoes.dart';
 
@@ -303,6 +306,7 @@ class AppData extends ChangeNotifier {
   /// Sai da conta. Os dados continuam no celular (se entrar de novo com a
   /// mesma conta, o que estava pendente ainda sobe).
   Future<void> sair() async {
+    await Notificacoes.instance.desconectar(); // antes do signOut
     SyncService.instance.parar();
     await _db?.close();
     _db = null;
@@ -321,6 +325,28 @@ class AppData extends ChangeNotifier {
       // Sem internet: a sessão local é apagada mesmo assim.
     }
     await LoginGoogle.sair(); // próxima entrada com Google pergunta a conta
+  }
+
+  // ---------------------------------------------------------------------------
+  // Preferências deste celular (tabela meta do banco local)
+  // ---------------------------------------------------------------------------
+
+  Future<String?> lerMeta(String chave) async =>
+      _db == null ? null : LocalDb.lerMeta(_db!, chave);
+
+  Future<void> gravarMeta(String chave, String valor) async {
+    if (_db != null) await LocalDb.gravarMeta(_db!, chave, valor);
+  }
+
+  Future<PreferenciasNotificacao> lerPreferenciasNotificacao() async =>
+      PreferenciasNotificacao.fromJson(await lerMeta('notificacoes'));
+
+  /// Salva e aplica: reagenda os lembretes e avisa o servidor quais avisos
+  /// este celular quer receber.
+  Future<void> salvarPreferenciasNotificacao(PreferenciasNotificacao p) async {
+    await gravarMeta('notificacoes', p.toJson());
+    await Notificacoes.instance.reagendarLembretes();
+    await Notificacoes.instance.registrarAparelho();
   }
 
   // ---------------------------------------------------------------------------

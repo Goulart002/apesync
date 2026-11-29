@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/app_data.dart';
 import '../routes.dart';
+import '../services/notificacoes.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'fluxo.dart';
@@ -72,6 +73,9 @@ class AjustesScreen extends StatelessWidget {
                 onTap: () => _sair(context),
               ),
             ]),
+
+            const SectionHeader('Notificações'),
+            const _Notificacoes(),
 
             const SectionHeader('Cor do app'),
             const _CoresDoApp(),
@@ -180,6 +184,162 @@ class _Item extends StatelessWidget {
             const Icon(Icons.chevron_right, color: AppColors.hint),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Lembretes de tarefas (agendados no celular) e avisos dos outros moradores
+/// (Firebase). As escolhas valem para este celular.
+class _Notificacoes extends StatefulWidget {
+  const _Notificacoes();
+
+  @override
+  State<_Notificacoes> createState() => _NotificacoesState();
+}
+
+class _NotificacoesState extends State<_Notificacoes> {
+  PreferenciasNotificacao? _p;
+  bool? _permitidas;
+
+  @override
+  void initState() {
+    super.initState();
+    _carregar();
+  }
+
+  Future<void> _carregar() async {
+    final p = await AppData.instance.lerPreferenciasNotificacao();
+    final permitidas = await Notificacoes.instance.permitidas();
+    if (mounted) {
+      setState(() {
+        _p = p;
+        _permitidas = permitidas;
+      });
+    }
+  }
+
+  Future<void> _salvar(PreferenciasNotificacao p) async {
+    setState(() => _p = p);
+    await AppData.instance.salvarPreferenciasNotificacao(p);
+  }
+
+  Future<void> _escolherHorario() async {
+    final p = _p!;
+    final escolhido = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: p.hora, minute: p.minuto),
+      helpText: 'Horário do lembrete',
+    );
+    if (escolhido == null) return;
+    await _salvar(p.copia(hora: escolhido.hour, minuto: escolhido.minute));
+  }
+
+  Future<void> _permitir() async {
+    await Notificacoes.instance.pedirPermissao();
+    await _carregar();
+    if (_permitidas == false && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Ative em Configurações do Android → Apps → '
+              'ApeSync → Notificações')));
+    }
+  }
+
+  Widget _chave(String titulo, String? subtitulo, bool valor,
+          ValueChanged<bool> mudar) =>
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(titulo,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        subtitle: subtitulo == null
+            ? null
+            : Text(subtitulo,
+                style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+        value: valor,
+        activeThumbColor: AppColors.primary,
+        onChanged: mudar,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _p;
+    if (p == null) {
+      return const AppCard(
+          child: SizedBox(height: 48, child: Center(child: Text('...'))));
+    }
+    final push = Notificacoes.instance.pushDisponivel;
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_permitidas == false)
+            Padding(
+              padding: const EdgeInsets.only(top: 8, right: 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.notifications_off_outlined,
+                      color: AppColors.amber, size: 20),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                        'As notificações estão desligadas neste celular',
+                        style: TextStyle(fontSize: 13)),
+                  ),
+                  TextButton(
+                      onPressed: _permitir, child: const Text('Permitir')),
+                ],
+              ),
+            ),
+          _chave(
+            'Lembretes de tarefas',
+            'No dia em que é a sua vez, às ${p.horario}',
+            p.lembretes,
+            (v) => _salvar(p.copia(lembretes: v)),
+          ),
+          if (p.lembretes)
+            InkWell(
+              onTap: _escolherHorario,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8, right: 8),
+                child: Row(
+                  children: [
+                    Icon(Icons.schedule, size: 18, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    Text('Mudar horário (${p.horario})',
+                        style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary)),
+                  ],
+                ),
+              ),
+            ),
+          const Divider(height: 1, color: AppColors.divider),
+          const Padding(
+            padding: EdgeInsets.only(top: 12, bottom: 2),
+            child: Text('Avisos dos outros moradores',
+                style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.muted)),
+          ),
+          if (!push)
+            const Padding(
+              padding: EdgeInsets.only(top: 4, bottom: 8, right: 8),
+              child: Text(
+                  'Indisponível nesta versão do app (Firebase não configurado).',
+                  style: TextStyle(fontSize: 13, color: AppColors.muted)),
+            )
+          else ...[
+            _chave('Gastos lançados', 'Com a sua parte de cada gasto', p.gastos,
+                (v) => _salvar(p.copia(gastos: v))),
+            _chave('Pagamentos', 'Quando alguém registra um pagamento seu',
+                p.pagamentos, (v) => _salvar(p.copia(pagamentos: v))),
+            _chave('Tarefas', 'Sua vez e tarefas feitas no seu lugar',
+                p.tarefas, (v) => _salvar(p.copia(tarefas: v))),
+          ],
+        ],
       ),
     );
   }

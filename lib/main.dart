@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import 'services/notificacoes.dart';
 import 'data/app_data.dart';
 import 'routes.dart';
 import 'screens/acertos_screen.dart';
@@ -66,6 +69,14 @@ Future<void> main() async {
   if (abrirSenhaNova) rotaInicial = Rotas.senhaNova;
 
   runApp(ApeSyncApp(rotaInicial: rotaInicial));
+
+  // Notificações: lembretes de tarefas e avisos da casa (depois de abrir a
+  // tela, para não atrasar o início do app).
+  if (Supabase.instance.client.auth.currentUser != null) {
+    unawaited(Notificacoes.instance.conectar());
+  } else {
+    unawaited(Notificacoes.instance.iniciar());
+  }
 }
 
 /// Navegação e avisos fora de uma tela (ex.: link de recuperação de senha).
