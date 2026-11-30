@@ -1,22 +1,35 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Chave de upload da Google Play: android/key.properties (fora do git, ver
+// README, seção "Publicar nas lojas"). Sem ele, o release usa a chave de
+// debug, que serve para testar mas a Google Play recusa.
+val chaveRelease = Properties().apply {
+    val arquivo = rootProject.file("key.properties")
+    if (arquivo.exists()) arquivo.inputStream().use { load(it) }
+}
+
 android {
-    namespace = "com.example.apesync"
-    compileSdk = flutter.compileSdkVersion
+    namespace = "br.com.apesync"
+    // flutter_local_notifications (lembretes) pede compileSdk 37 ou mais.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications precisa de "desugaring" para agendar.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.apesync"
+        // Identificador definitivo (não muda depois de publicar na loja).
+        applicationId = "br.com.apesync"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,11 +42,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (!chaveRelease.isEmpty) {
+            create("release") {
+                storeFile = file(chaveRelease.getProperty("storeFile"))
+                storePassword = chaveRelease.getProperty("storePassword")
+                keyAlias = chaveRelease.getProperty("keyAlias")
+                keyPassword = chaveRelease.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
             // ML Kit quebra com R8/minify no release
             isMinifyEnabled = false
             isShrinkResources = false
@@ -49,4 +72,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

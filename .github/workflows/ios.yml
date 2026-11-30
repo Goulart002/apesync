@@ -1,0 +1,35 @@
+# Confere se o app compila para iPhone a cada push (o Windows não compila
+# iOS). Roda num Mac do GitHub, de graça para repositório público. Não
+# assina o app: para instalar no iPhone é preciso a conta Apple Developer
+# (README, seção "iPhone (iOS)").
+name: iOS
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    name: Testes e build iOS
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Testes
+        run: flutter test
+
+      - name: Build iOS (sem assinatura)
+        run: flutter build ios --release --no-codesign

@@ -5,11 +5,14 @@ import '../routes.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/sync_badge.dart';
+import '../widgets/tarefa_widgets.dart';
 
-/// Tela inicial (dashboard): saldo, resumo do mês, moradores, últimos gastos.
+/// Tela inicial (dashboard): saldo, resumo do mês, suas tarefas de hoje,
+/// moradores, últimos gastos.
 class InicioScreen extends StatelessWidget {
   final VoidCallback onVerTodos;
-  const InicioScreen({super.key, required this.onVerTodos});
+  final VoidCallback? onVerTarefas;
+  const InicioScreen({super.key, required this.onVerTodos, this.onVerTarefas});
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +69,13 @@ class InicioScreen extends StatelessWidget {
               ],
             ),
 
+            // Suas tarefas de hoje (e as atrasadas)
+            if (data.minhasTarefasDeHoje.isNotEmpty) ...[
+              SectionHeader('Suas tarefas de hoje',
+                  action: 'Ver todas', onAction: onVerTarefas),
+              TarefasCard(data.minhasTarefasDeHoje),
+            ],
+
             // Moradores
             SectionHeader('Moradores',
                 action: 'Gerenciar',
@@ -90,7 +100,7 @@ class InicioScreen extends StatelessWidget {
                   InkWell(
                     borderRadius: BorderRadius.circular(24),
                     onTap: () => Navigator.pushNamed(context, Rotas.moradores),
-                    child: const Column(
+                    child: Column(
                       children: [
                         CircleAvatar(
                           radius: 24,
@@ -99,7 +109,7 @@ class InicioScreen extends StatelessWidget {
                               color: AppColors.primary),
                         ),
                         SizedBox(height: 6),
-                        Text('Adicionar',
+                        Text('Convidar',
                             style: TextStyle(
                                 fontSize: 12, fontWeight: FontWeight.w500)),
                       ],
@@ -157,14 +167,14 @@ class _SaldoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text('Seu saldo na casa',
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                         color: AppColors.primaryMuted)),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.primaryMuted),
+              Icon(Icons.chevron_right, color: AppColors.primaryMuted),
             ],
           ),
           const SizedBox(height: 6),
@@ -175,7 +185,7 @@ class _SaldoCard extends StatelessWidget {
                   color: Colors.white)),
           const SizedBox(height: 4),
           Text(legenda,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 14, color: AppColors.primaryMuted)),
           const SizedBox(height: 14),
           Material(
@@ -184,7 +194,7 @@ class _SaldoCard extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(10),
               onTap: () => Navigator.pushNamed(context, Rotas.acertos),
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 child: Text('Ver acertos',
                     style: TextStyle(

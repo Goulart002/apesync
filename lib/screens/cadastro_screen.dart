@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../services/links.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'fluxo.dart';
@@ -158,7 +159,26 @@ class _CadastroScreenState extends State<CadastroScreen> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2.5, color: Colors.white))
                         : const Text('Criar conta')),
-                const SizedBox(height: 32),
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: [
+                    const Text('Ao criar a conta, você concorda com a ',
+                        style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                    GestureDetector(
+                      onTap: () =>
+                          LinksApp.abrir(context, LinksApp.privacidade),
+                      child: Text('Política de privacidade',
+                          style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600)),
+                    ),
+                    const Text('.',
+                        style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                  ],
+                ),
+                const SizedBox(height: 28),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -166,7 +186,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
                         style: TextStyle(color: AppColors.muted)),
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: const Text('Entrar',
+                      child: Text('Entrar',
                           style: TextStyle(
                               color: AppColors.primary,
                               fontWeight: FontWeight.w600)),
