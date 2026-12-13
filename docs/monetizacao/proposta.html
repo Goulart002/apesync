@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'><title>Proposta de Monetização — ApêSync</title><style>
+@page { size: A4; margin: 16mm 15mm 18mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #1A1D1F;
+       font-size: 10.5pt; line-height: 1.5; margin: 0; }
+h1 { color: #0F766E; font-size: 24pt; margin: 0 0 4pt; }
+h1 + p { color: #6B7280; margin: 0 0 2pt; }
+h1 + p + p { color: #6B7280; margin: 0 0 14pt; }
+h2 { color: #0F766E; font-size: 15pt; margin: 20pt 0 6pt; padding-bottom: 3pt;
+     border-bottom: 2px solid #B7E4DF; page-break-after: avoid; }
+h3 { font-size: 12pt; margin: 14pt 0 4pt; page-break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+ul, ol { padding-left: 18pt; margin: 4pt 0 8pt; }
+li { margin: 2pt 0; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt;
+        font-size: 9.5pt; }
+tr { page-break-inside: avoid; }
+thead { display: table-header-group; }
+th { background: #E6F4F2; color: #0F766E; text-align: left; }
+th, td { border: 1px solid #E5E7EB; padding: 5pt 7pt; vertical-align: top; }
+tr:nth-child(even) td { background: #FAFBFA; }
+code { font-family: Consolas, monospace; font-size: 9pt; background: #F0F1F3;
+       padding: 0 3pt; border-radius: 3pt; }
+strong { color: #111827; }
+/* Tabelas de capturas de tela */
+table.telas { page-break-inside: avoid; }
+table.telas th { background: none; color: #1A1D1F; text-align: center;
+                 border: none; font-size: 9pt; }
+table.telas td { border: none; background: none !important; text-align: center; }
+table.telas img { width: 150pt; border: 1px solid #E5E7EB; border-radius: 10pt; }
+.capa { background: #0F766E; color: #fff; border-radius: 12pt; padding: 18pt 20pt;
+        margin-bottom: 16pt; display: flex; align-items: center; gap: 16pt; }
+.capa img { width: 64pt; height: 64pt; border-radius: 16pt; }
+.capa h1 { color: #fff; margin: 0; }
+.capa p { color: #E6F4F2 !important; margin: 2pt 0 0 !important; }
+</style></head><body><div class="capa"><img src="../loja/icone-512.png" alt=""><div><h1>Proposta de Monetização — ApêSync</h1><p>Sprint 5 · Projeto Integrado · PUC Minas · dezembro de 2026</p><p>Equipe: Vitor Goulart, Raphael Rodrigues, Gabriel Maia e João Pedro</p></div></div><h2>1. Resumo</h2>
+<p>O ApêSync divide gastos, acertos e tarefas entre pessoas que moram juntas. A proposta é um
+modelo <strong>híbrido freemium</strong>, com três fontes de receita que se reforçam:</p>
+<table>
+<thead>
+<tr>
+<th>Fonte</th>
+<th>Como funciona</th>
+<th>Situação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Banner (Google AdMob)</strong></td>
+<td>Um banner discreto no rodapé das telas Início e Gastos, só na versão grátis</td>
+<td><strong>Implementado</strong> no app (anúncios de teste)</td>
+</tr>
+<tr>
+<td><strong>ApêSync Premium</strong></td>
+<td>Assinatura <strong>por casa</strong>: R$ 19,90/mês ou R$ 179,90/ano, 14 dias grátis, sem anúncios para todos</td>
+<td><strong>Tela implementada</strong> em modo demonstração</td>
+</tr>
+<tr>
+<td><strong>Anúncio com recompensa</strong></td>
+<td>Opcional: assistir um vídeo para liberar leituras extras de nota fiscal</td>
+<td>Proposta (fase 2)</td>
+</tr>
+<tr>
+<td><strong>Afiliados</strong></td>
+<td>Ofertas de compras e serviços da casa, sempre opcionais</td>
+<td>Proposta (fase 3)</td>
+</tr>
+</tbody>
+</table>
+<p>O diferencial: a assinatura é <strong>da casa</strong>, e o próprio app mostra quanto ela sai por morador
+(R$ 4,98 por pessoa numa casa de 4).</p>
+<h2>2. O app e o público</h2>
+<ul>
+<li><strong>O que resolve</strong>: quem pagou a luz, quanto cada um deve, de quem é a vez de lavar a louça. Sem
+  planilha e sem cobrança no grupo.</li>
+<li><strong>Público principal</strong>: estudantes universitários em repúblicas e jovens que dividem
+  apartamento. Público secundário: casais e famílias que dividem despesas.</li>
+<li><strong>Comportamento</strong>: usam o celular para tudo, pagam com PIX, têm orçamento apertado e
+  sensibilidade a preço. Por isso a versão grátis precisa ser completa e o Premium, barato por
+  pessoa.</li>
+<li><strong>Concorrência</strong>: apps estrangeiros de divisão de contas, em inglês, sem PIX e com assinatura
+  individual cobrada em dólar.</li>
+<li><strong>Diferenciais do ApêSync</strong>: português, <strong>PIX copia e cola e QR code</strong> nos acertos,
+  <strong>tarefas em rodízio</strong>, funciona <strong>offline</strong>, leitura de <strong>nota fiscal</strong> e assinatura por casa.</li>
+</ul>
+<h2>3. Banner com Google AdMob</h2>
+<h3>Por que o AdMob</h3>
+<p>Pelo material da disciplina, o AdMob é a maior rede de anúncios para Android e iOS, tem SDK
+oficial para Flutter (<code>google_mobile_ads</code>) e se integra ao Firebase, que o ApêSync já usa para as
+notificações.</p>
+<h3>Formato escolhido: banner</h3>
+<table>
+<thead>
+<tr>
+<th>Formato</th>
+<th>CPM</th>
+<th>Uso no ApêSync</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Banner</strong></td>
+<td>Baixo</td>
+<td><strong>Sim.</strong> Fixo no rodapé, pouco intrusivo, indicado para apps utilitários</td>
+</tr>
+<tr>
+<td>Interstitial (tela cheia)</td>
+<td>Médio</td>
+<td><strong>Não.</strong> Interromperia quem está lançando um gasto ou pagando</td>
+</tr>
+<tr>
+<td>Rewarded (recompensa)</td>
+<td>Alto</td>
+<td><strong>Fase 2, opcional</strong>: liberar leituras extras de nota fiscal</td>
+</tr>
+<tr>
+<td>Native</td>
+<td>Muito alto</td>
+<td>Futuro: um card patrocinado na lista de gastos, se a retenção permitir</td>
+</tr>
+</tbody>
+</table>
+<h3>Onde o banner aparece (e onde não)</h3>
+<ul>
+<li><strong>Aparece</strong>: rodapé das telas <strong>Início</strong> e <strong>Gastos</strong>, acima da barra de navegação, com a
+  etiqueta "Anúncio" e o atalho <strong>"Remover anúncios"</strong>, que leva ao Premium.</li>
+<li><strong>Não aparece</strong>: login, cadastro, novo gasto, acertos e PIX, tarefas, ajustes e a própria tela
+  Premium. Telas de dinheiro sem anúncio evitam clique sem querer e preservam a confiança.</li>
+<li><strong>Limite de frequência</strong>: um banner por tela e nenhum anúncio de tela cheia. O formato
+  320 × 50 ocupa pouco espaço.</li>
+</ul>
+<h3>O que já está implementado no app</h3>
+<ul>
+<li>Pacote <code>google_mobile_ads</code> 9.3.0 com os <strong>IDs de teste oficiais do Google</strong>: o anúncio aparece
+  com o selo "Test Ad", sem gerar receita e sem precisar de conta.</li>
+<li>Componente <code>BannerAnuncio</code> (<code>lib/widgets/banner_anuncio.dart</code>): carrega o banner, some quando a
+  casa é Premium e não ocupa espaço se o anúncio não carregar.</li>
+<li>Tela <strong>ApêSync Premium</strong> (<code>lib/screens/premium_screen.dart</code>), aberta pelo "Remover anúncios" e
+  por <strong>Ajustes → Plano</strong>: planos, preço por morador e teste grátis em modo demonstração, que
+  desliga os anúncios.</li>
+<li>Política de privacidade e respostas de "Segurança dos dados" da Google Play atualizadas para
+  os anúncios (identificador de publicidade).</li>
+</ul>
+<table class="telas">
+<thead>
+<tr>
+<th>Versão grátis: banner em Gastos</th>
+<th>Tela Premium</th>
+<th>Escolha do plano</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="Gastos com o banner de teste no rodapé" src="1-gastos-gratis.png" /></td>
+<td><img alt="Tela ApêSync Premium" src="2-premium.png" /></td>
+<td><img alt="Planos anual e mensal e preço por morador" src="3-planos.png" /></td>
+</tr>
+</tbody>
+</table>
+<table class="telas">
+<thead>
+<tr>
+<th>Premium ativo (teste grátis)</th>
+<th>Gastos no Premium: sem anúncio</th>
+<th>Ajustes → Plano</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="Premium ativo até 25/12" src="4-premium-ativo.png" /></td>
+<td><img alt="Gastos sem o banner" src="5-gastos-premium.png" /></td>
+<td><img alt="Item ApêSync Premium em Ajustes" src="6-ajustes-plano.png" /></td>
+</tr>
+</tbody>
+</table>
+<h3>Para ativar a receita de verdade</h3>
+<ol>
+<li>Criar a conta no AdMob, cadastrar o app e criar um bloco de anúncio <strong>Banner</strong> para Android e
+   outro para iPhone.</li>
+<li>Trocar os IDs de teste pelos reais (<code>lib/config_anuncios.dart</code>, <code>AndroidManifest.xml</code> e
+   <code>Info.plist</code>).</li>
+<li>Publicar o arquivo <strong>app-ads.txt</strong> no site do app (o mesmo informado na ficha da loja).</li>
+<li>Cadastrar os dados de pagamento no AdMob.</li>
+</ol>
+<h2>4. Estratégias de comercialização</h2>
+<h3>4.1 Grátis × Premium</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Grátis</th>
+<th>Premium (por casa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gastos, acertos, PIX, tarefas, sincronização, notificações</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Anúncios</td>
+<td>Banner no Início e em Gastos</td>
+<td><strong>Nenhum, para todos os moradores</strong></td>
+</tr>
+<tr>
+<td>Leitura de nota fiscal</td>
+<td>Limite mensal (proposta: 10 por casa)</td>
+<td><strong>Ilimitada</strong></td>
+</tr>
+<tr>
+<td>Relatórios do mês (gráficos por categoria e por morador)</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Exportar para planilha ou PDF</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Lembretes de cobrança automáticos</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<p>A versão grátis continua completa no essencial: o material lembra que o plano grátis precisa ter
+valor sozinho para reter usuários, e o Premium precisa de valor percebido claro.</p>
+<h3>4.2 Preço</h3>
+<ul>
+<li><strong>Mensal</strong>: R$ 19,90 por casa. <strong>Anual</strong>: R$ 179,90 por casa (sai R$ 15,00 por mês, economia de
+  R$ 58,90 no ano).</li>
+<li><strong>Teste grátis de 14 dias</strong>: segundo o material, o teste aumenta a conversão em até 3 vezes.</li>
+<li><strong>Preço em reais</strong>, definido para o Brasil. A Google Play e a App Store ajustam por país.</li>
+<li><strong>Preço por pessoa</strong>: numa casa de 4 moradores, o mensal sai R$ 4,98 por pessoa, menos que um
+  lanche. O app mostra esse valor na tela Premium.</li>
+<li><strong>Comissão das lojas</strong>: 15% (programas para pequenos desenvolvedores e assinaturas). De cada
+  R$ 19,90 ficam cerca de R$ 16,92 antes dos impostos.</li>
+<li><strong>Teste A/B</strong>: usar os experimentos de preço da Google Play (ex.: R$ 14,90 × R$ 19,90) antes
+  de fixar o valor.</li>
+</ul>
+<h3>4.3 Funil e metas</h3>
+<p>Pelo funil freemium do material, de todos os usuários grátis, de 30% a 40% ficam engajados, de
+10% a 15% fazem o teste e de 2% a 5% viram assinantes.</p>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Meta do 1º ano</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DAU/MAU</td>
+<td>Acima de 20% (o app é usado várias vezes por semana)</td>
+</tr>
+<tr>
+<td>Casas que assinam o Premium</td>
+<td>4%</td>
+</tr>
+<tr>
+<td>Teste grátis → assinatura paga</td>
+<td>15%</td>
+</tr>
+<tr>
+<td>Churn mensal dos assinantes</td>
+<td>Abaixo de 5%</td>
+</tr>
+<tr>
+<td>Retenção D30</td>
+<td>Acima de 30%</td>
+</tr>
+</tbody>
+</table>
+<h3>4.4 Simulação de receita (premissas para validar)</h3>
+<p>Cenário ao fim do 1º ano, com <strong>1.000 casas ativas</strong> e 3,5 moradores por casa (3.500 usuários):</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Premissa</th>
+<th>Receita mensal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Premium mensal</td>
+<td>20 casas × R$ 16,92 líquidos</td>
+<td>R$ 338</td>
+</tr>
+<tr>
+<td>Premium anual</td>
+<td>20 casas × R$ 179,90 × 85% ÷ 12</td>
+<td>R$ 255</td>
+</tr>
+<tr>
+<td>Banner AdMob</td>
+<td>3.360 usuários grátis, 30% ativos por dia, 6 exibições por dia, eCPM de R$ 1,50</td>
+<td>R$ 272</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>≈ R$ 865 por mês</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Custos previstos: Google Play (US$ 25 uma vez), Apple Developer (US$ 99 por ano) e, ao passar do
+plano grátis, Supabase Pro (US$ 25 por mês). O modelo cobre os custos a partir de algumas
+centenas de casas ativas. Os valores de eCPM e conversão são estimativas e devem ser
+substituídos pelos números reais do AdMob e do Play Console nos primeiros meses.</p>
+<h3>4.5 Como conquistar usuários</h3>
+<ul>
+<li><strong>Convite da casa</strong> (já existe no app): cada casa nova traz de 3 a 5 usuários. É o principal
+  motor de crescimento.</li>
+<li><strong>Indique uma casa</strong>: quem indica e quem entra ganham 1 mês de Premium.</li>
+<li><strong>Início de semestre</strong> (fevereiro e agosto): campanhas com diretórios acadêmicos, grupos de
+  calouros e repúblicas, cartazes com QR code nos murais das universidades, começando pela PUC
+  Minas.</li>
+<li><strong>Redes sociais</strong>: vídeos curtos (Instagram e TikTok) sobre as situações de quem divide casa.</li>
+<li><strong>ASO</strong> (otimização na loja): palavras-chave "dividir contas", "república", "despesas da
+  casa", boas capturas de tela e pedido de avaliação depois de um acerto concluído.</li>
+<li><strong>Parcerias B2B</strong> (futuro): plano para administradoras de repúblicas, moradias estudantis e
+  coliving, com várias casas na mesma conta.</li>
+</ul>
+<h3>4.6 Afiliados (fase 3, opcional)</h3>
+<ul>
+<li>Programas nacionais (Lomadee, Amazon Associates): sugestões de compra nas <strong>tarefas de compras</strong>
+  ("Comprar papel higiênico").</li>
+<li>Comparação de planos de internet e energia para a casa.</li>
+<li>Sempre identificados como oferta e <strong>nunca</strong> nas telas de gastos, acertos e PIX.</li>
+</ul>
+<h3>4.7 Métricas que vamos acompanhar</h3>
+<ul>
+<li><strong>ARPU</strong> (receita por usuário ativo) e <strong>LTV</strong> (receita ao longo da vida do usuário).</li>
+<li><strong>eCPM</strong> do banner, para comparar com outras redes ou mediação no futuro.</li>
+<li><strong>DAU/MAU</strong>, <strong>churn</strong> dos assinantes e <strong>retenção D1/D7/D30</strong> por safra de usuários.</li>
+<li>Fontes: relatórios do AdMob, Google Play Console, App Store Connect e Firebase Analytics, a
+  ser adicionado.</li>
+</ul>
+<h3>4.8 Boas práticas aplicadas</h3>
+<table>
+<thead>
+<tr>
+<th>Boa prática (material da disciplina)</th>
+<th>No ApêSync</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monetizar pelo valor</td>
+<td>Grátis completo; Premium por recursos que economizam tempo</td>
+</tr>
+<tr>
+<td>Combinar modelos</td>
+<td>Banner + assinatura + recompensa (+ afiliados)</td>
+</tr>
+<tr>
+<td>Teste A/B de preços</td>
+<td>Experimentos de preço da Google Play</td>
+</tr>
+<tr>
+<td>Respeitar o usuário</td>
+<td>Um banner, sem tela cheia, nada nas telas de dinheiro</td>
+</tr>
+<tr>
+<td>Monitorar retenção</td>
+<td>Coortes D1/D7/D30</td>
+</tr>
+<tr>
+<td>Preço por região</td>
+<td>Preço em reais, ajuste automático das lojas</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Canais de distribuição</h2>
+<table>
+<thead>
+<tr>
+<th>Canal</th>
+<th>Papel</th>
+<th>Situação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Google Play</strong></td>
+<td>Canal principal: a maioria dos celulares no Brasil é Android</td>
+<td>App pronto: pacote de release assinado, ícone, política de privacidade, ficha e formulários escritos (<code>docs/lojas.md</code>). Falta a conta (US$ 25) e o teste fechado (12 testadores por 14 dias)</td>
+</tr>
+<tr>
+<td><strong>Apple App Store</strong></td>
+<td>Segundo canal</td>
+<td>App compila para iPhone (build automático no GitHub). Falta a conta Apple Developer (US$ 99/ano), TestFlight, push e "Entrar com Apple"</td>
+</tr>
+<tr>
+<td><strong>Site do app</strong></td>
+<td>Página com links das lojas, política de privacidade e app-ads.txt</td>
+<td>Proposta (GitHub Pages, sem custo)</td>
+</tr>
+<tr>
+<td><strong>Convite e indicação</strong></td>
+<td>Links de convite da casa compartilhados pelo WhatsApp</td>
+<td>Convite já existe no app</td>
+</tr>
+<tr>
+<td><strong>Universidades e redes sociais</strong></td>
+<td>Divulgação que leva para as lojas</td>
+<td>Proposta (seção 4.5)</td>
+</tr>
+<tr>
+<td><strong>APK direto</strong></td>
+<td>Só para testes internos da equipe</td>
+<td>Em uso. Não serve ao público: alerta de segurança e sem atualização automática</td>
+</tr>
+</tbody>
+</table>
+<h3>Cronograma</h3>
+<ol>
+<li><strong>Janeiro</strong>: conta na Google Play, teste fechado com 12 testadores, AdMob com IDs reais.</li>
+<li><strong>Fevereiro</strong> (início do semestre): publicação na Google Play e campanha nas universidades.</li>
+<li><strong>Março e abril</strong>: assinatura Premium real (Google Play Billing, com RevenueCat para validar
+   as compras no servidor e liberar o Premium para a casa toda) e anúncio com recompensa.</li>
+<li><strong>Segundo semestre</strong>: App Store, afiliados e plano para administradoras de moradias.</li>
+</ol>
+<h2>6. Próximos passos técnicos</h2>
+<ul>
+<li><strong>Cobrança real</strong>: Google Play Billing e App Store pelo pacote <code>in_app_purchase</code> ou RevenueCat,
+  com validação no servidor. O Premium passa a ser guardado <strong>na casa</strong> (Supabase), protegido
+  para que só o servidor o altere, e vale para todos os moradores.</li>
+<li><strong>Limites do plano grátis</strong> (leituras de nota fiscal) e os recursos Premium marcados "em
+  breve" na tela.</li>
+<li><strong>Firebase Analytics</strong> para medir funil, retenção e conversão.</li>
+<li><strong>IDs reais do AdMob</strong> e <strong>app-ads.txt</strong> no site do app.</li>
+</ul>
+<h2>7. Conclusão</h2>
+<p>O ApêSync gera receita sem prejudicar o que tem de melhor: dividir contas sem atrito. O banner
+discreto monetiza a maioria grátis, a assinatura por casa transforma o valor percebido em receita
+recorrente com preço baixo por pessoa, e o convite da casa faz o app crescer sozinho. O banner e a
+tela Premium já estão no app, prontos para ganhar os IDs reais e a cobrança pela loja.</p></body></html>

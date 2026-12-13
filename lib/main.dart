@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import 'services/anuncios.dart';
 import 'services/notificacoes.dart';
 import 'data/app_data.dart';
 import 'routes.dart';
@@ -16,6 +17,7 @@ import 'screens/login_screen.dart';
 import 'screens/moradores_screen.dart';
 import 'screens/nova_tarefa_screen.dart';
 import 'screens/novo_gasto_screen.dart';
+import 'screens/premium_screen.dart';
 import 'screens/recorrentes_screen.dart';
 import 'screens/recuperar_senha_screen.dart';
 import 'screens/sobre_screen.dart';
@@ -50,9 +52,14 @@ Future<void> main() async {
         nav.pushNamedAndRemoveUntil(Rotas.senhaNova, (_) => false);
       }
     },
-    // Link vencido, já usado ou aberto em outro celular.
-    onError: (Object e) => avisos.currentState
-        ?.showSnackBar(SnackBar(content: Text(mensagemErro(e)))),
+    // Link vencido, já usado ou aberto em outro celular. Falha de rede ao
+    // renovar o login não vira aviso: o Supabase tenta de novo sozinho e o
+    // selo de sincronização já mostra que está sem conexão.
+    onError: (Object e) {
+      if (e is AuthRetryableFetchException) return;
+      avisos.currentState
+          ?.showSnackBar(SnackBar(content: Text(mensagemErro(e))));
+    },
   );
 
   // Já logado neste celular? Abre direto, mesmo sem internet.
@@ -77,6 +84,8 @@ Future<void> main() async {
   } else {
     unawaited(Notificacoes.instance.iniciar());
   }
+  // Anúncios da versão grátis (AdMob).
+  unawaited(Anuncios.instance.iniciar());
 }
 
 /// Navegação e avisos fora de uma tela (ex.: link de recuperação de senha).
@@ -117,6 +126,7 @@ class ApeSyncApp extends StatelessWidget {
         Rotas.recuperarSenha: (_) => const RecuperarSenhaScreen(),
         Rotas.senhaNova: (_) => const RecuperarSenhaScreen(senhaNova: true),
         Rotas.sobre: (_) => const SobreScreen(),
+        Rotas.premium: (_) => const PremiumScreen(),
       },
     );
   }

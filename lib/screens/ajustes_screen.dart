@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/app_data.dart';
 import '../routes.dart';
+import '../services/anuncios.dart';
 import '../services/links.dart';
 import '../services/notificacoes.dart';
 import '../theme.dart';
@@ -76,6 +77,23 @@ class AjustesScreen extends StatelessWidget {
                 onTap: () => _sair(context),
               ),
             ]),
+
+            const SectionHeader('Plano'),
+            ValueListenableBuilder<bool>(
+              valueListenable: Anuncios.instance.premium,
+              builder: (context, premium, _) => _Grupo([
+                _Item(
+                  icone: premium
+                      ? Icons.workspace_premium
+                      : Icons.workspace_premium_outlined,
+                  titulo: 'ApêSync Premium',
+                  subtitulo: premium
+                      ? 'Ativo neste celular (demonstração)'
+                      : 'Grátis com anúncios · conheça o Premium',
+                  onTap: () => Navigator.pushNamed(context, Rotas.premium),
+                ),
+              ]),
+            ),
 
             const SectionHeader('Notificações'),
             const _Notificacoes(),

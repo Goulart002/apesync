@@ -46,8 +46,12 @@ TODO MUNDO SINCRONIZADO
 • Avisos quando alguém lança um gasto, registra um pagamento ou faz a sua tarefa.
 • Entrada na casa só por convite, com um administrador.
 
+APÊSYNC PREMIUM (OPCIONAL)
+• Um plano para a casa toda, dividido entre os moradores.
+• Sem anúncios para todos. Teste grátis de 14 dias.
+
 PRIVACIDADE
-• Sem anúncios.
+• Anúncio discreto só na versão grátis, nunca nas telas de dinheiro.
 • Só os moradores da sua casa veem os dados dela.
 • Exclua sua conta quando quiser, direto no app.
 ```
@@ -73,22 +77,29 @@ em **Acesso ao app** (Google Play) e **Informações para revisão** (App Store)
 | Coleta ou compartilha dados? | Sim, coleta |
 | Dados criptografados em trânsito? | Sim |
 | O usuário pode pedir exclusão? | Sim (no app e pela página "Excluir conta") |
-| Compartilha com terceiros? | Não (Supabase e Google são prestadores de serviço, não contam como compartilhamento) |
+| Compartilha com terceiros? | Sim: o SDK do Google AdMob recebe o ID de publicidade para anúncios (Supabase e Firebase são prestadores de serviço, não contam como compartilhamento) |
 
-Dados coletados (todos **obrigatórios**, para **funcionalidade do app** e **gerenciamento da
-conta**, sem publicidade nem análise):
+Dados coletados (obrigatórios, para **funcionalidade do app** e **gerenciamento da conta**,
+exceto onde diz publicidade):
 - Informações pessoais: **Nome**, **Endereço de e-mail**.
 - Informações financeiras: **Outras informações financeiras** (gastos, pagamentos entre
   moradores e chave PIX opcional).
 - Mensagens / conteúdo: **Outro conteúdo gerado pelo usuário** (nome da casa, tarefas).
-- IDs do dispositivo ou outros: **Sim** (token de notificação do Firebase).
+- IDs do dispositivo ou outros: **Sim**: token de notificação do Firebase (funcionalidade) e
+  **ID de publicidade** coletado e **compartilhado** pelo SDK do AdMob, para **publicidade**,
+  só na versão grátis.
+- Atividade no app: **Interações com o app** (toques nos anúncios), pelo SDK do AdMob, para
+  **publicidade**.
 
 Não coletados: localização, contatos, fotos e vídeos (a nota fiscal é lida no aparelho e
-descartada), histórico de navegação, identificador de publicidade.
+descartada), histórico de navegação.
 
 ## App Store: Privacidade do app
 
-- **Rastreamento**: não.
+- **Rastreamento**: não. Sem o pedido de rastreamento (App Tracking Transparency), o AdMob no
+  iPhone mostra anúncios sem usar o identificador de publicidade (IDFA).
+- **Dados não vinculados ao usuário**, para **publicidade de terceiros**: dados de uso
+  (interações com anúncios) e diagnóstico, pelo SDK do AdMob.
 - **Dados vinculados ao usuário**, para **funcionalidade do app**:
   - Informações de contato: nome, e-mail.
   - Informações financeiras: outras informações financeiras.
@@ -99,9 +110,9 @@ descartada), histórico de navegação, identificador de publicidade.
 
 - **Classificação indicativa (IARC)**: categoria "Utilitário / produtividade". Sem violência,
   sexo, drogas ou apostas. Usuários interagem? **Sim, só dentro da casa, por convite**. Compras
-  digitais: **não** (até a monetização).
+  digitais: **sim** quando a assinatura Premium for publicada (hoje é só demonstração).
 - **Público-alvo**: **18 anos ou mais**.
-- **Anúncios**: não contém anúncios.
+- **Anúncios**: **contém anúncios** (banner do AdMob na versão grátis).
 - **Recursos financeiros**: o app **não oferece** nenhum dos serviços da lista (empréstimo,
   pagamento, investimento, criptomoedas...). Ele só registra divisões de gastos; o PIX é feito
   no app do banco.

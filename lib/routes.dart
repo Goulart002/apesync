@@ -26,4 +26,7 @@ class Rotas {
 
   /// Ajustes → Sobre o ApêSync.
   static const sobre = '/sobre';
+
+  /// ApêSync Premium (demonstração): Ajustes → Plano ou "Remover anúncios".
+  static const premium = '/premium';
 }

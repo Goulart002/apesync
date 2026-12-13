@@ -50,6 +50,17 @@
 		<key>FlutterDeepLinkingEnabled</key>
 		<false/>
 		<!-- Só HTTPS comum: dispensa a declaração de criptografia na App Store. -->
+		<!-- AdMob (banner da versão grátis). ID de TESTE do Google: antes de
+		     publicar, troque pelo ID do app no AdMob (docs/monetizacao.md). -->
+		<key>GADApplicationIdentifier</key>
+		<string>ca-app-pub-3940256099942544~1458002511</string>
+		<key>SKAdNetworkItems</key>
+		<array>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>cstr6suwn9.skadnetwork</string>
+			</dict>
+		</array>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 		<key>NSCameraUsageDescription</key>

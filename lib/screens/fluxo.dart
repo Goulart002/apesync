@@ -30,6 +30,11 @@ String mensagemErro(Object e) {
   if (e is AvisoApp) return e.mensagem;
   if (e is AuthException) {
     final m = e.message.toLowerCase();
+    if (e is AuthRetryableFetchException ||
+        m.contains('socketexception') ||
+        m.contains('failed host lookup')) {
+      return 'Sem conexão com o servidor. Confira a internet e tente de novo.';
+    }
     if (m.contains('invalid login')) return 'E-mail ou senha incorretos';
     if (m.contains('already registered')) return 'Este e-mail já tem conta';
     if (m.contains('email not confirmed')) {
