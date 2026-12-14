@@ -9,8 +9,8 @@ import '../widgets/common.dart';
 /// ApêSync Premium (demonstração da proposta de monetização).
 ///
 /// Mostra o plano por casa, os preços e quanto sai por morador. "Começar
-/// teste grátis" só desliga os anúncios neste celular: nenhuma cobrança é
-/// feita. Na versão da loja o pagamento seria pela Google Play / App Store
+/// teste grátis" desliga os anúncios e os limites só neste celular:
+/// nenhuma cobrança é feita. Na versão da loja o pagamento seria pela Google Play / App Store
 /// (ver docs/monetizacao.md).
 class PremiumScreen extends StatefulWidget {
   const PremiumScreen({super.key});
@@ -30,7 +30,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
     await _anuncios.comecarTeste();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Premium ativado (demonstração): anúncios desligados')));
+        content: Text(
+            'Premium ativado (demonstração): sem anúncios e sem limites')));
     Navigator.pop(context);
   }
 
@@ -89,9 +90,10 @@ class _PremiumScreenState extends State<PremiumScreen> {
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Demonstração: nenhuma cobrança é feita. O Premium vale '
-                      'só neste celular. Na versão da loja, o pagamento é pela '
-                      'Google Play ou App Store e vale para a casa toda.',
+                      'Demonstração: nenhuma cobrança é feita e o Premium '
+                      'vale só neste celular. Na versão da loja, o pagamento '
+                      'é pela Google Play ou App Store e vale para a casa '
+                      'toda.',
                       style: TextStyle(fontSize: 13),
                     ),
                   ),
@@ -102,21 +104,34 @@ class _PremiumScreenState extends State<PremiumScreen> {
             const AppCard(
               child: Column(
                 children: [
+                  _Beneficio(
+                      Icons.document_scanner_outlined,
+                      'Scanner de nota fiscal ilimitado',
+                      'Na versão grátis: '
+                          '${PlanoPremium.notasGratisPorMes} notas por mês'),
+                  _Beneficio(
+                      Icons.checklist,
+                      'Tarefas da casa ilimitadas',
+                      'Com rodízio, placar e lembretes. Na versão grátis: '
+                          'até ${PlanoPremium.tarefasGratis} tarefas'),
                   _Beneficio(Icons.block, 'Sem anúncios',
                       'Para todos os moradores da casa'),
-                  _Beneficio(Icons.document_scanner_outlined,
-                      'Leitura de nota fiscal ilimitada', null,
-                      emBreve: true),
                   _Beneficio(
                       Icons.insights_outlined,
                       'Relatórios do mês e exportação',
                       'Gráficos por categoria e planilha',
                       emBreve: true),
-                  _Beneficio(
-                      Icons.notifications_active_outlined,
-                      'Lembretes de cobrança automáticos',
-                      'Avisa quem está devendo',
-                      emBreve: true),
+                ],
+              ),
+            ),
+            const SectionHeader('Sempre grátis, sem limite'),
+            const AppCard(
+              child: Column(
+                children: [
+                  _Beneficio(Icons.receipt_long_outlined, 'Divisão de contas',
+                      'E o resumo de quanto cada um deve'),
+                  _Beneficio(Icons.pix, 'Pagamentos com PIX',
+                      'Chave, copia e cola e QR code'),
                 ],
               ),
             ),
@@ -161,10 +176,11 @@ class _PremiumScreenState extends State<PremiumScreen> {
             Expanded(
               child: Text(
                 moradores > 1
-                    ? 'Dividido entre os $moradores moradores, o plano mensal '
-                        'sai ${formatarReais(parte)} por pessoa.'
-                    : 'Quando mais gente entrar na casa, o valor é dividido '
-                        'entre todos.',
+                    ? 'O administrador assina e a casa divide: com $moradores '
+                        'moradores, o plano mensal sai ${formatarReais(parte)} '
+                        'por pessoa. É só lançar a assinatura como gasto fixo.'
+                    : 'O administrador assina e a casa divide: quando mais '
+                        'gente entrar, o valor é repartido entre todos.',
                 style: const TextStyle(fontSize: 13),
               ),
             ),
@@ -178,7 +194,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
       ),
       const SizedBox(height: 8),
       const Text(
-        'Depois do teste, a assinatura renova pela loja até você cancelar.',
+        'Depois do teste, a assinatura renova pela loja até você cancelar. '
+        'Se cancelar, a casa volta para a versão grátis sem perder nada.',
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 12, color: AppColors.muted),
       ),

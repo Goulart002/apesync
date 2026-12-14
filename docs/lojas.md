@@ -47,14 +47,18 @@ TODO MUNDO SINCRONIZADO
 • Entrada na casa só por convite, com um administrador.
 
 APÊSYNC PREMIUM (OPCIONAL)
-• Um plano para a casa toda, dividido entre os moradores.
-• Sem anúncios para todos. Teste grátis de 14 dias.
+• Um plano para a casa toda: o administrador assina e os moradores dividem.
+• Scanner de nota fiscal e tarefas sem limite, e nenhum anúncio.
+• Teste grátis de 30 dias. Contas e PIX são sempre grátis.
 
 PRIVACIDADE
 • Anúncio discreto só na versão grátis, nunca nas telas de dinheiro.
 • Só os moradores da sua casa veem os dados dela.
 • Exclua sua conta quando quiser, direto no app.
 ```
+
+O bloco APÊSYNC PREMIUM só entra na ficha quando a assinatura for publicada: hoje ela é uma
+demonstração e não cobra nada.
 
 **Imagens:**
 - Ícone 512×512: `docs/loja/icone-512.png`

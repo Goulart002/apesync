@@ -6,7 +6,9 @@ void main() {
     test('preços da proposta', () {
       expect(PlanoPremium.precoMensalCentavos, 1990);
       expect(PlanoPremium.precoAnualCentavos, 17990);
-      expect(PlanoPremium.diasTeste, 14);
+      expect(PlanoPremium.diasTeste, 30);
+      expect(PlanoPremium.notasGratisPorMes, 5);
+      expect(PlanoPremium.tarefasGratis, 3);
     });
 
     test('plano anual economiza R\$ 58,90 no ano', () {
@@ -28,10 +30,39 @@ void main() {
       }
     });
 
+    test('tarefas: versão grátis cria até 3, Premium sem limite', () {
+      bool pode(bool premium, int abertas) =>
+          PlanoPremium.podeCriarTarefa(premium: premium, abertas: abertas);
+      expect(pode(false, 0), isTrue);
+      expect(pode(false, 2), isTrue);
+      expect(pode(false, 3), isFalse);
+      expect(pode(false, 8), isFalse); // casa que já tinha mais tarefas
+      expect(pode(true, 3), isTrue);
+      expect(pode(true, 50), isTrue);
+    });
+
+    test('notas: versão grátis lê 5 por mês, Premium sem limite', () {
+      bool pode(bool premium, int lidas) =>
+          PlanoPremium.podeLerNota(premium: premium, lidasNoMes: lidas);
+      expect(pode(false, 4), isTrue);
+      expect(pode(false, 5), isFalse);
+      expect(pode(true, 5), isTrue);
+      expect(PlanoPremium.notasRestantes(0), 5);
+      expect(PlanoPremium.notasRestantes(4), 1);
+      expect(PlanoPremium.notasRestantes(7), 0);
+    });
+
+    test('contador de notas recomeça a cada mês', () {
+      expect(PlanoPremium.chaveNotasDoMes(DateTime(2026, 12, 31)),
+          'notas_lidas_2026-12');
+      expect(PlanoPremium.chaveNotasDoMes(DateTime(2027, 1, 1)),
+          'notas_lidas_2027-01');
+    });
+
     test('Premium ativo só antes do fim', () {
       final agora = DateTime(2026, 12, 11, 10);
       final fim = PlanoPremium.fimDoTeste(agora);
-      expect(fim, DateTime(2026, 12, 25, 10));
+      expect(fim, DateTime(2027, 1, 10, 10));
       expect(PlanoPremium.ativo(fim, agora), isTrue);
       expect(PlanoPremium.ativo(fim, fim), isFalse);
       expect(PlanoPremium.ativo(null, agora), isFalse);

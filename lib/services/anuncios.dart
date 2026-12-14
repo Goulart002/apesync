@@ -15,6 +15,8 @@ import '../data/plano.dart';
 ///   celular e nesta conta (fica no banco local, chave `premium_demo_ate`).
 ///   Na versão da loja ele viria da compra na Google Play / App Store e
 ///   valeria para a casa toda (ver docs/monetizacao.md).
+/// - Também conta as notas fiscais lidas no mês, para o limite da versão
+///   grátis (PlanoPremium.notasGratisPorMes). A contagem fica neste celular.
 class Anuncios {
   Anuncios._();
   static final instance = Anuncios._();
@@ -45,6 +47,20 @@ class Anuncios {
     final texto = await AppData.instance.lerMeta(_chave);
     premiumAte = texto == null ? null : DateTime.tryParse(texto);
     premium.value = PlanoPremium.ativo(premiumAte, DateTime.now());
+  }
+
+  /// Notas fiscais lidas neste mês, nesta conta e neste celular.
+  Future<int> notasLidasNoMes() async {
+    final chave = PlanoPremium.chaveNotasDoMes(DateTime.now());
+    return int.tryParse(await AppData.instance.lerMeta(chave) ?? '') ?? 0;
+  }
+
+  /// Soma uma leitura e devolve o total do mês.
+  Future<int> registrarNotaLida() async {
+    final total = await notasLidasNoMes() + 1;
+    await AppData.instance
+        .gravarMeta(PlanoPremium.chaveNotasDoMes(DateTime.now()), '$total');
+    return total;
   }
 
   /// Demonstração: liga o Premium pelo período de teste grátis.

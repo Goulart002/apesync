@@ -9,8 +9,29 @@ class PlanoPremium {
   static const precoMensalCentavos = 1990;
   static const precoAnualCentavos = 17990;
 
-  /// Teste grátis antes da primeira cobrança.
-  static const diasTeste = 14;
+  /// Teste grátis antes da primeira cobrança: um mês, para a casa fechar
+  /// as contas uma vez com tudo liberado.
+  static const diasTeste = 30;
+
+  /// Limites da versão grátis. Tarefas: quantas a casa pode ter abertas ao
+  /// mesmo tempo. As que já existem continuam funcionando; só não dá para
+  /// criar outra acima do limite.
+  static const notasGratisPorMes = 5;
+  static const tarefasGratis = 3;
+
+  static bool podeCriarTarefa({required bool premium, required int abertas}) =>
+      premium || abertas < tarefasGratis;
+
+  static bool podeLerNota({required bool premium, required int lidasNoMes}) =>
+      premium || lidasNoMes < notasGratisPorMes;
+
+  /// Quantas leituras de nota ainda restam no mês, na versão grátis.
+  static int notasRestantes(int lidasNoMes) =>
+      (notasGratisPorMes - lidasNoMes).clamp(0, notasGratisPorMes);
+
+  /// Nome do contador de notas do mês (muda de mês, começa do zero).
+  static String chaveNotasDoMes(DateTime data) =>
+      'notas_lidas_${data.year}-${data.month.toString().padLeft(2, '0')}';
 
   /// Quanto sai o ano no plano mensal menos o plano anual.
   static int get economiaAnualCentavos =>

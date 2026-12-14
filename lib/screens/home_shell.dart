@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_data.dart';
+import '../data/plano.dart';
 import '../routes.dart';
 import '../services/anuncios.dart';
 import '../theme.dart';
 import '../widgets/banner_anuncio.dart';
+import '../widgets/limite_gratis.dart';
 import 'gastos_screen.dart';
 import 'inicio_screen.dart';
 import 'ajustes_screen.dart';
@@ -60,6 +62,15 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  /// Na versão grátis a casa tem até 3 tarefas abertas; no Premium, sem limite.
+  Future<void> _novaTarefa() async {
+    final pode = PlanoPremium.podeCriarTarefa(
+        premium: Anuncios.instance.premium.value,
+        abertas: AppData.instance.tarefas.length);
+    if (!pode) return avisarLimiteDeTarefas(context);
+    await Navigator.pushNamed(context, Rotas.novaTarefa);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -79,7 +90,7 @@ class _HomeShellState extends State<HomeShell> {
       floatingActionButton: switch (_aba) {
         3 => null,
         2 => FloatingActionButton(
-            onPressed: () => Navigator.pushNamed(context, Rotas.novaTarefa),
+            onPressed: _novaTarefa,
             tooltip: 'Nova tarefa',
             child: const Icon(Icons.add_task, size: 28),
           ),

@@ -126,8 +126,9 @@ e as senhas num lugar seguro e fora do repositório: sem eles não dá para envi
 ## Monetização
 
 Proposta completa em **[docs/monetizacao.md](docs/monetizacao.md)** (também em PDF). Modelo
-freemium híbrido: banner do AdMob na versão grátis + **ApêSync Premium** por casa
-(R$ 19,90/mês ou R$ 179,90/ano, 14 dias grátis).
+freemium híbrido: **ApêSync Premium** por casa, pago pelo administrador (R$ 19,90/mês ou
+R$ 179,90/ano, 30 dias grátis), + banner do AdMob na versão grátis. Contas e PIX são sempre
+grátis; o Premium libera o scanner de nota fiscal e as tarefas sem limite.
 
 No app (demonstração, sem cobrança):
 - **Banner** (`lib/widgets/banner_anuncio.dart`) no rodapé de **Início** e **Gastos**, nunca nas
@@ -135,8 +136,12 @@ No app (demonstração, sem cobrança):
   ID do app no `AndroidManifest.xml` e no `Info.plist`): aparece "Test Ad" e não gera receita.
 - **ApêSync Premium** (`lib/screens/premium_screen.dart`), em **Ajustes → Plano** ou no
   "Remover anúncios" do banner: planos, preço por morador e teste grátis. Em modo
-  demonstração, o teste só desliga os anúncios neste celular (`lib/services/anuncios.dart`).
-  Regras de preço em `lib/data/plano.dart` (testes em `test/plano_test.dart`).
+  demonstração, o teste desliga os anúncios e os limites só neste celular
+  (`lib/services/anuncios.dart`).
+- **Limites da versão grátis**: até 3 tarefas abertas na casa e 5 notas fiscais lidas por mês
+  (contadas em cada celular). Acima disso o app mostra o caminho para o Premium
+  (`lib/widgets/limite_gratis.dart`). Tarefas que já existem continuam funcionando.
+  Preços e limites em `lib/data/plano.dart` (testes em `test/plano_test.dart`).
 
 Para publicar com anúncios reais: conta no AdMob, IDs reais nos três lugares acima e o arquivo
 `app-ads.txt` no site do app. A cobrança real do Premium (Google Play Billing / App Store) é o

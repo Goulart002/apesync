@@ -7,17 +7,19 @@ Equipe: Vitor Goulart, Raphael Rodrigues, Gabriel Maia e João Pedro
 ## 1. Resumo
 
 O ApêSync divide gastos, acertos e tarefas entre pessoas que moram juntas. A proposta é um
-modelo **híbrido freemium**, com três fontes de receita que se reforçam:
+modelo **híbrido freemium**: a **assinatura por casa é a receita principal** e o banner ajuda a
+pagar os custos de quem usa a versão grátis.
 
 | Fonte | Como funciona | Situação |
 |---|---|---|
+| **ApêSync Premium** | Assinatura **por casa**, feita pelo administrador: R$ 19,90/mês ou R$ 179,90/ano, com 30 dias grátis | **Tela implementada** em modo demonstração |
 | **Banner (Google AdMob)** | Um banner discreto no rodapé das telas Início e Gastos, só na versão grátis | **Implementado** no app (anúncios de teste) |
-| **ApêSync Premium** | Assinatura **por casa**: R$ 19,90/mês ou R$ 179,90/ano, 14 dias grátis, sem anúncios para todos | **Tela implementada** em modo demonstração |
-| **Anúncio com recompensa** | Opcional: assistir um vídeo para liberar leituras extras de nota fiscal | Proposta (fase 2) |
+| **Anúncio com recompensa** | Opcional: assistir a um vídeo para liberar leituras extras de nota fiscal | Proposta (fase 2) |
 | **Afiliados** | Ofertas de compras e serviços da casa, sempre opcionais | Proposta (fase 3) |
 
-O diferencial: a assinatura é **da casa**, e o próprio app mostra quanto ela sai por morador
-(R$ 4,98 por pessoa numa casa de 4).
+O diferencial: uma pessoa assina, **a casa inteira usa** e o próprio app divide o valor
+(R$ 4,98 por pessoa numa casa de 4). Dividir contas é grátis para sempre. O Premium libera o
+**scanner de nota fiscal** e as **tarefas da casa** sem limite.
 
 ## 2. O app e o público
 
@@ -26,7 +28,7 @@ O diferencial: a assinatura é **da casa**, e o próprio app mostra quanto ela s
 - **Público principal**: estudantes universitários em repúblicas e jovens que dividem
   apartamento. Público secundário: casais e famílias que dividem despesas.
 - **Comportamento**: usam o celular para tudo, pagam com PIX, têm orçamento apertado e
-  sensibilidade a preço. Por isso a versão grátis precisa ser completa e o Premium, barato por
+  sensibilidade a preço. Por isso a divisão de contas precisa ser grátis e o Premium, barato por
   pessoa.
 - **Concorrência**: apps estrangeiros de divisão de contas, em inglês, sem PIX e com assinatura
   individual cobrada em dólar.
@@ -66,18 +68,20 @@ notificações.
 - Componente `BannerAnuncio` (`lib/widgets/banner_anuncio.dart`): carrega o banner, some quando a
   casa é Premium e não ocupa espaço se o anúncio não carregar.
 - Tela **ApêSync Premium** (`lib/screens/premium_screen.dart`), aberta pelo "Remover anúncios" e
-  por **Ajustes → Plano**: planos, preço por morador e teste grátis em modo demonstração, que
-  desliga os anúncios.
+  por **Ajustes → Plano**: o que é grátis e o que é Premium, planos, preço por morador e teste
+  grátis em modo demonstração, que desliga os anúncios e os limites.
+- **Limites da versão grátis**: ao tentar criar a 4ª tarefa ou ler a 6ª nota do mês, o app avisa
+  e mostra o caminho para o Premium. Com o Premium ligado, os limites somem.
 - Política de privacidade e respostas de "Segurança dos dados" da Google Play atualizadas para
   os anúncios (identificador de publicidade).
 
-| Versão grátis: banner em Gastos | Tela Premium | Escolha do plano |
+| Versão grátis: banner em Gastos | Tela Premium: grátis × pago | Escolha do plano |
 |---|---|---|
 | ![Gastos com o banner de teste no rodapé](monetizacao/1-gastos-gratis.png) | ![Tela ApêSync Premium](monetizacao/2-premium.png) | ![Planos anual e mensal e preço por morador](monetizacao/3-planos.png) |
 
-| Premium ativo (teste grátis) | Gastos no Premium: sem anúncio | Ajustes → Plano |
+| Limite de tarefas na versão grátis | Limite de notas no mês | Premium ativo (teste grátis) |
 |---|---|---|
-| ![Premium ativo até 25/12](monetizacao/4-premium-ativo.png) | ![Gastos sem o banner](monetizacao/5-gastos-premium.png) | ![Item ApêSync Premium em Ajustes](monetizacao/6-ajustes-plano.png) |
+| ![Aviso de limite ao criar a quarta tarefa](monetizacao/5-limite-tarefas.png) | ![Aviso de limite ao ler a sexta nota](monetizacao/6-limite-notas.png) | ![Premium ativo até 13/01](monetizacao/4-premium-ativo.png) |
 
 ### Para ativar a receita de verdade
 
@@ -92,26 +96,46 @@ notificações.
 
 ### 4.1 Grátis × Premium
 
-| | Grátis | Premium (por casa) |
+| | Grátis | Premium (a casa toda) |
 |---|---|---|
-| Gastos, acertos, PIX, tarefas, sincronização, notificações | ✓ | ✓ |
+| Divisão de contas e resumo de quanto cada um deve | ✓ | ✓ |
+| Pagamentos com chave PIX, copia e cola e QR code | ✓ | ✓ |
+| Sincronização, uso offline e avisos da casa | ✓ | ✓ |
+| Scanner de nota fiscal | 5 notas por mês | **Ilimitado** |
+| Tarefas da casa | Até 3 tarefas | **Ilimitadas**, com rodízio, placar e lembretes |
 | Anúncios | Banner no Início e em Gastos | **Nenhum, para todos os moradores** |
-| Leitura de nota fiscal | Limite mensal (proposta: 10 por casa) | **Ilimitada** |
-| Relatórios do mês (gráficos por categoria e por morador) | — | ✓ |
-| Exportar para planilha ou PDF | — | ✓ |
-| Lembretes de cobrança automáticos | — | ✓ |
+| Relatórios do mês e exportação (em breve) | — | ✓ |
 
-A versão grátis continua completa no essencial: o material lembra que o plano grátis precisa ter
-valor sozinho para reter usuários, e o Premium precisa de valor percebido claro.
+Por que dividir assim:
 
-### 4.2 Preço
+- **Contas e PIX grátis, sem limite**: são o motivo de instalar o app e só funcionam se a casa
+  toda entrar. Cobrar aqui travaria o convite, que é o que faz o app crescer.
+- **Scanner como principal item pago**: economiza tempo em toda compra de mercado. Quem chega ao
+  limite ainda pode lançar o gasto à mão.
+- **Tarefas com amostra grátis**: três cobrem o básico (lixo, louça, banheiro) e criam o hábito
+  de abrir o app. A casa organizada vai querer mais.
+- **Ninguém perde nada se parar de pagar**: a casa volta para a versão grátis, com todas as
+  contas e dívidas acessíveis. As tarefas que já existem continuam funcionando; só não dá para
+  criar outras acima do limite.
+
+Os limites (5 notas e 3 tarefas) são um ponto de partida, a ajustar com o uso real.
+
+### 4.2 Assinatura e preço
+
+- **Quem paga**: o **administrador** da casa, normalmente quem a criou. Uma pessoa decide e todos
+  ganham, sem precisar convencer cada morador a assinar.
+- **O app divide a própria assinatura**: o administrador lança o valor como **gasto fixo**
+  (recurso que já existe) e cada morador vê a sua parte no acerto do mês.
+
+| Moradores na casa | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| Parte de cada um no plano mensal | R$ 9,95 | R$ 6,64 | R$ 4,98 | R$ 3,98 |
 
 - **Mensal**: R$ 19,90 por casa. **Anual**: R$ 179,90 por casa (sai R$ 15,00 por mês, economia de
   R$ 58,90 no ano).
-- **Teste grátis de 14 dias**: segundo o material, o teste aumenta a conversão em até 3 vezes.
+- **Teste grátis de 30 dias**: tempo para a casa fechar um mês inteiro de contas com tudo
+  liberado. Segundo o material, o teste grátis aumenta a conversão em até 3 vezes.
 - **Preço em reais**, definido para o Brasil. A Google Play e a App Store ajustam por país.
-- **Preço por pessoa**: numa casa de 4 moradores, o mensal sai R$ 4,98 por pessoa, menos que um
-  lanche. O app mostra esse valor na tela Premium.
 - **Comissão das lojas**: 15% (programas para pequenos desenvolvedores e assinaturas). De cada
   R$ 19,90 ficam cerca de R$ 16,92 antes dos impostos.
 - **Teste A/B**: usar os experimentos de preço da Google Play (ex.: R$ 14,90 × R$ 19,90) antes
@@ -127,6 +151,7 @@ Pelo funil freemium do material, de todos os usuários grátis, de 30% a 40% fic
 | DAU/MAU | Acima de 20% (o app é usado várias vezes por semana) |
 | Casas que assinam o Premium | 4% |
 | Teste grátis → assinatura paga | 15% |
+| Casas que chegam ao limite de notas ou tarefas | 20% (mostra se os limites estão bem calibrados) |
 | Churn mensal dos assinantes | Abaixo de 5% |
 | Retenção D30 | Acima de 30% |
 
@@ -145,6 +170,18 @@ Custos previstos: Google Play (US$ 25 uma vez), Apple Developer (US$ 99 por ano)
 plano grátis, Supabase Pro (US$ 25 por mês). O modelo cobre os custos a partir de algumas
 centenas de casas ativas. Os valores de eCPM e conversão são estimativas e devem ser
 substituídos pelos números reais do AdMob e do Play Console nos primeiros meses.
+
+**Por que o modelo misto**, com as mesmas 1.000 casas e as mesmas premissas:
+
+| Modelo | Receita mensal | Ponto forte | Risco |
+|---|---|---|---|
+| Só anúncios | ≈ R$ 284 | Simples, sem cobrança | Receita baixa e menos confiança num app de dinheiro |
+| Só assinatura (a casa paga para continuar ativa) | ≈ R$ 593, com as mesmas 40 casas assinando | App sem nenhum anúncio | Quem não paga vai embora e para de convidar; se o administrador esquece, todos perdem o acesso às contas |
+| **Misto (proposta)** | **≈ R$ 865** | A assinatura sustenta e o grátis faz crescer | Precisa equilibrar os limites da versão grátis |
+
+Cada assinatura mensal (R$ 16,92) rende o mesmo que o banner de cerca de **60 casas grátis**
+(R$ 0,28 por casa). Por isso o foco é a assinatura. Quando ela cobrir os custos sozinha, o banner
+pode ser retirado e o ApêSync fica sem anúncios para todos, que é a ideia original do projeto.
 
 ### 4.5 Como conquistar usuários
 
@@ -179,8 +216,8 @@ substituídos pelos números reais do AdMob e do Play Console nos primeiros mese
 
 | Boa prática (material da disciplina) | No ApêSync |
 |---|---|
-| Monetizar pelo valor | Grátis completo; Premium por recursos que economizam tempo |
-| Combinar modelos | Banner + assinatura + recompensa (+ afiliados) |
+| Monetizar pelo valor | Contas e PIX grátis, sem limite; Premium por recursos que economizam tempo |
+| Combinar modelos | Assinatura + banner + recompensa (+ afiliados) |
 | Teste A/B de preços | Experimentos de preço da Google Play |
 | Respeitar o usuário | Um banner, sem tela cheia, nada nas telas de dinheiro |
 | Monitorar retenção | Coortes D1/D7/D30 |
@@ -210,14 +247,18 @@ substituídos pelos números reais do AdMob e do Play Console nos primeiros mese
 - **Cobrança real**: Google Play Billing e App Store pelo pacote `in_app_purchase` ou RevenueCat,
   com validação no servidor. O Premium passa a ser guardado **na casa** (Supabase), protegido
   para que só o servidor o altere, e vale para todos os moradores.
-- **Limites do plano grátis** (leituras de nota fiscal) e os recursos Premium marcados "em
-  breve" na tela.
+- **Contagem de notas da casa no servidor**: hoje o limite de 5 notas por mês é contado em cada
+  celular. Com a assinatura real, a contagem e o Premium passam a valer para a casa toda.
+- **Assinatura como gasto fixo automático**: ao assinar, o app pergunta se quer dividir o valor
+  com a casa e cria o gasto fixo sozinho.
+- **Relatórios e exportação**, marcados "em breve" na tela.
 - **Firebase Analytics** para medir funil, retenção e conversão.
 - **IDs reais do AdMob** e **app-ads.txt** no site do app.
 
 ## 7. Conclusão
 
-O ApêSync gera receita sem prejudicar o que tem de melhor: dividir contas sem atrito. O banner
-discreto monetiza a maioria grátis, a assinatura por casa transforma o valor percebido em receita
-recorrente com preço baixo por pessoa, e o convite da casa faz o app crescer sozinho. O banner e a
-tela Premium já estão no app, prontos para ganhar os IDs reais e a cobrança pela loja.
+O ApêSync gera receita sem prejudicar o que tem de melhor: dividir contas sem atrito. As contas e
+o PIX são grátis para todos, o scanner e as tarefas sem limite dão um motivo claro para assinar, e
+o preço cabe no bolso porque a casa divide. O banner discreto ajuda a pagar os custos de quem usa
+de graça, e o convite da casa faz o app crescer sozinho. O banner e a tela Premium já estão no
+app, prontos para ganhar os IDs reais e a cobrança pela loja.

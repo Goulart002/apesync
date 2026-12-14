@@ -85,6 +85,8 @@ def main() -> None:
     corpo = "\n".join(linhas[5:])
 
     html_corpo = markdown.markdown(corpo, extensions=["tables", "sane_lists"])
+    # "R$ 19,90" não quebra entre o cifrão e o valor.
+    html_corpo = html_corpo.replace("R$ ", "R$&nbsp;").replace("US$ ", "US$&nbsp;")
     # Tabelas que só têm imagens viram a grade de capturas.
     partes = html_corpo.split("<table>")
     for i in range(1, len(partes)):
