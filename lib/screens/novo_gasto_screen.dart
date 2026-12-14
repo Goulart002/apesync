@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../data/app_data.dart';
+import '../data/plano.dart';
 import '../data/recorrentes.dart';
+import '../services/anuncios.dart';
 import '../services/nota_scanner.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/limite_gratis.dart';
 import 'fluxo.dart';
 
 /// Criar (sem argumento) ou editar/excluir (argumento: [Gasto]) um gasto,
@@ -40,10 +43,16 @@ class _NovoGastoScreenState extends State<NovoGastoScreen> {
   /// "Repetir todo mês" (só ao criar): vira um gasto fixo.
   bool _repetir = false;
 
+  /// Notas lidas neste mês (a versão grátis tem limite).
+  int _notasLidas = 0;
+
   @override
   void initState() {
     super.initState();
     _divididoEntre = _data.moradores.map((m) => m.id).toSet();
+    Anuncios.instance.notasLidasNoMes().then((total) {
+      if (mounted) setState(() => _notasLidas = total);
+    });
   }
 
   /// Se a tela foi aberta com um gasto como argumento, entra em modo edição.
@@ -256,6 +265,12 @@ class _NovoGastoScreenState extends State<NovoGastoScreen> {
           content: Text('O scanner de nota funciona só no celular')));
       return;
     }
+    if (!PlanoPremium.podeLerNota(
+        premium: Anuncios.instance.premium.value, lidasNoMes: _notasLidas)) {
+      await avisarLimiteDeNotas(context);
+      if (mounted) setState(() {}); // pode ter ligado o Premium
+      return;
+    }
 
     final origem = await showModalBottomSheet<ImageSource>(
       context: context,
@@ -307,6 +322,12 @@ class _NovoGastoScreenState extends State<NovoGastoScreen> {
     }
     if (!mounted || nota == null) return;
     final lida = nota;
+    // Só conta a leitura que encontrou alguma coisa.
+    if (!lida.vazia) {
+      final total = await Anuncios.instance.registrarNotaLida();
+      if (!mounted) return;
+      setState(() => _notasLidas = total);
+    }
 
     if (lida.vazia) {
       messenger.showSnackBar(const SnackBar(
@@ -413,7 +434,7 @@ class _NovoGastoScreenState extends State<NovoGastoScreen> {
                           ],
                         ),
                       )
-                    else
+                    else ...[
                       // Scanner de nota fiscal
                       OutlinedButton.icon(
                         onPressed: _escanearNota,
@@ -427,6 +448,20 @@ class _NovoGastoScreenState extends State<NovoGastoScreen> {
                           side: BorderSide.none,
                         ),
                       ),
+                      if (!Anuncios.instance.premium.value)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            'Versão grátis: restam '
+                            '${PlanoPremium.notasRestantes(_notasLidas)} de '
+                            '${PlanoPremium.notasGratisPorMes} leituras '
+                            'neste mês',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                fontSize: 12, color: AppColors.muted),
+                          ),
+                        ),
+                    ],
                     const SizedBox(height: 16),
 
                     // Somente leitura: bloqueia toques nos campos (a rolagem
@@ -557,8 +592,8 @@ class _NovoGastoScreenState extends State<NovoGastoScreen> {
                               contentPadding: EdgeInsets.zero,
                               value: _repetir,
                               onChanged: (v) => setState(() => _repetir = v),
-                              secondary: Icon(Icons.repeat,
-                                  color: AppColors.primary),
+                              secondary:
+                                  Icon(Icons.repeat, color: AppColors.primary),
                               title: const Text('Repetir todo mês',
                                   style: TextStyle(
                                       fontSize: 15,

@@ -55,6 +55,12 @@
                 android:name="flutter_deeplinking_enabled"
                 android:value="false"/>
         </activity>
+        <!-- AdMob (banner da versão grátis). Este é o ID de TESTE do Google:
+             antes de publicar, troque pelo ID do app no AdMob
+             (docs/monetizacao.md). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

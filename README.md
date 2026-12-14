@@ -24,6 +24,7 @@ Projeto Integrado 1 — Desenvolvimento Mobile · PUC Minas
 * `flutter_local_notifications` + `timezone` — lembretes de tarefas agendados no celular
 * Firebase Cloud Messaging (`firebase_messaging`) + Supabase Edge Function — avisos da casa
 * `connectivity_plus`, `uuid`, `image_picker`, `crypto`, `url_launcher`
+* `google_mobile_ads` — banner do Google AdMob na versão grátis (IDs de teste)
 * `flutter_launcher_icons` + `flutter_native_splash` — ícone e tela de abertura (só na hora de gerar)
 
 
@@ -121,6 +122,30 @@ e as senhas num lugar seguro e fora do repositório: sem eles não dá para envi
 4. Login com Google no release: cadastre o SHA-1 da chave de upload (mesmo comando do SHA-1 de
    debug, trocando o arquivo e o alias para `upload`) e, depois do primeiro envio, o SHA-1 da
    chave de assinatura da Google Play, cada um num cliente Android do Google Cloud.
+
+## Monetização
+
+Proposta completa em **[docs/monetizacao.md](docs/monetizacao.md)** (também em PDF). Modelo
+freemium híbrido: **ApêSync Premium** por casa, pago pelo administrador (R$ 19,90/mês ou
+R$ 179,90/ano, 30 dias grátis), + banner do AdMob na versão grátis. Contas e PIX são sempre
+grátis; o Premium libera o scanner de nota fiscal e as tarefas sem limite.
+
+No app (demonstração, sem cobrança):
+- **Banner** (`lib/widgets/banner_anuncio.dart`) no rodapé de **Início** e **Gastos**, nunca nas
+  telas de dinheiro. Usa os **IDs de teste oficiais do Google** (`lib/config_anuncios.dart`, e o
+  ID do app no `AndroidManifest.xml` e no `Info.plist`): aparece "Test Ad" e não gera receita.
+- **ApêSync Premium** (`lib/screens/premium_screen.dart`), em **Ajustes → Plano** ou no
+  "Remover anúncios" do banner: planos, preço por morador e teste grátis. Em modo
+  demonstração, o teste desliga os anúncios e os limites só neste celular
+  (`lib/services/anuncios.dart`).
+- **Limites da versão grátis**: até 3 tarefas abertas na casa e 5 notas fiscais lidas por mês
+  (contadas em cada celular). Acima disso o app mostra o caminho para o Premium
+  (`lib/widgets/limite_gratis.dart`). Tarefas que já existem continuam funcionando.
+  Preços e limites em `lib/data/plano.dart` (testes em `test/plano_test.dart`).
+
+Para publicar com anúncios reais: conta no AdMob, IDs reais nos três lugares acima e o arquivo
+`app-ads.txt` no site do app. A cobrança real do Premium (Google Play Billing / App Store) é o
+próximo passo técnico (proposta, seção 6).
 
 ## Ajustes
 

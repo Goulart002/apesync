@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_data.dart';
+import '../data/plano.dart';
 import '../data/rodizio.dart';
+import '../services/anuncios.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/limite_gratis.dart';
 import '../widgets/tarefa_widgets.dart';
 import 'fluxo.dart';
 
@@ -116,6 +119,15 @@ class _NovaTarefaScreenState extends State<NovaTarefaScreen> {
       final primeira = Rodizio.proximaOcorrencia(
           t, DateTime(_dia.year, _dia.month, _dia.day - 1));
       if (primeira != null) t = t.copia(proxima: primeira);
+    }
+
+    // Confere de novo ao salvar: outro morador pode ter criado uma tarefa
+    // enquanto esta tela estava aberta.
+    if (_editando == null &&
+        !PlanoPremium.podeCriarTarefa(
+            premium: Anuncios.instance.premium.value,
+            abertas: _data.tarefas.length)) {
+      return avisarLimiteDeTarefas(context);
     }
 
     try {
@@ -353,8 +365,8 @@ class _NovaTarefaScreenState extends State<NovaTarefaScreen> {
                                 _noRodizio = moradores.map((m) => m.id).toSet();
                               }
                             }),
-                            secondary: Icon(Icons.autorenew,
-                                color: AppColors.primary),
+                            secondary:
+                                Icon(Icons.autorenew, color: AppColors.primary),
                             title: const Text('Revezar entre moradores',
                                 style: TextStyle(
                                     fontSize: 15, fontWeight: FontWeight.w600)),

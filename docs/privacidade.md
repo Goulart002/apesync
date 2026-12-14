@@ -1,6 +1,6 @@
 # Política de Privacidade do ApêSync
 
-Última atualização: 29 de novembro de 2026
+Última atualização: 11 de dezembro de 2026
 
 O **ApêSync** é um aplicativo para dividir gastos e tarefas entre pessoas que moram juntas. Ele é
 desenvolvido pela **Equipe ApêSync**, em um projeto acadêmico da PUC Minas, que é a responsável
@@ -37,8 +37,18 @@ Contato sobre privacidade: **maia121004@gmail.com**
   é guardada pelo app.
 - O app só pede acesso à câmera e às fotos quando você usa o leitor.
 
-**O que o app não coleta**: localização, contatos, identificador de publicidade e dados de
-navegação. O app não tem anúncios e não usa ferramentas de análise de uso.
+**Anúncios (só na versão grátis)**
+- A versão grátis mostra um banner de anúncio do **Google AdMob** no rodapé das telas Início e
+  Gastos. Para escolher e medir os anúncios, o Google pode usar o **identificador de publicidade**
+  do celular, o endereço IP, dados do aparelho (modelo, sistema, idioma) e os toques nos
+  anúncios, conforme a [política de privacidade do Google](https://policies.google.com/privacy).
+- O app **não envia ao Google** nenhum dado da sua casa: nomes, gastos, pagamentos, tarefas e
+  chave PIX nunca vão para os anúncios.
+- Você pode apagar ou trocar o identificador de publicidade nas configurações do celular
+  (Android: Configurações → Google → Anúncios). No **ApêSync Premium** não há anúncios.
+
+**O que o app não coleta**: localização, contatos e dados de navegação. O app não usa
+ferramentas de análise de uso.
 
 ## 2. Para que os dados são usados
 
@@ -46,6 +56,7 @@ navegação. O app não tem anúncios e não usa ferramentas de análise de uso.
 - Mostrar e calcular os gastos, saldos, acertos e tarefas da casa.
 - Sincronizar os dados entre os celulares dos moradores e funcionar sem internet.
 - Enviar avisos (gasto lançado, pagamento, tarefa) e lembretes que você ligou.
+- Na versão grátis, mostrar anúncios (pelo Google AdMob), que ajudam a manter o app gratuito.
 
 A base legal é a execução do serviço que você pediu ao criar a conta (art. 7º, V, da LGPD).
 Os avisos por notificação dependem da sua permissão no celular e podem ser desligados em
@@ -59,8 +70,10 @@ Os avisos por notificação dependem da sua permissão no celular e podem ser de
   - **Supabase**: banco de dados e login.
   - **Google**: login com o Google e envio das notificações (Firebase Cloud Messaging). O texto
     do aviso passa pelo Google para chegar ao celular.
+  - **Google AdMob** (só na versão grátis): recebe do próprio celular os dados de anúncio
+    descritos no item 1. Nenhum dado da casa é enviado.
 
-A equipe **não vende** e **não compartilha** seus dados com mais ninguém, nem para publicidade.
+A equipe **não vende** seus dados e **não compartilha** os dados da sua casa com mais ninguém.
 
 Esses serviços podem guardar os dados em servidores fora do Brasil. Nesse caso a transferência
 segue o art. 33 da LGPD, com as garantias contratuais desses prestadores.
